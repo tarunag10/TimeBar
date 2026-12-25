@@ -9,22 +9,35 @@ const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY
   { message: 'Invalid date' }
 );
 
+/**
+ * All supported claim types. Kept in sync with `Rule['claimType']` in
+ * `types/rules.ts`; a mismatch here silently fails validation in `calculate()`.
+ */
+export const CLAIM_TYPES = [
+  'simple_contract',
+  'tort_non_pi',
+  'personal_injury',
+  'defamation',
+  'deed_specialty',
+  'professional_negligence',
+  'debt_recovery',
+  'contribution',
+  'recovery_of_land',
+  'breach_of_trust',
+  'judgment_enforcement',
+  'mortgage_principal',
+  'mortgage_interest',
+  'clinical_negligence',
+  'fatal_accident',
+  'product_liability',
+  'conversion',
+  'unjust_enrichment',
+  'latent_damage',
+  'hra_claim',
+] as const;
+
 export const calculatorInputSchema = z.object({
-  claimType: z.enum([
-    'simple_contract',
-    'tort_non_pi',
-    'personal_injury',
-    'defamation',
-    'deed_specialty',
-    'professional_negligence',
-    'debt_recovery',
-    'contribution',
-    'recovery_of_land',
-    'breach_of_trust',
-    'judgment_enforcement',
-    'mortgage_principal',
-    'mortgage_interest',
-  ]),
+  claimType: z.enum(CLAIM_TYPES),
   answers: z.record(z.string(), z.union([z.string(), z.boolean(), z.undefined()])),
 });
 

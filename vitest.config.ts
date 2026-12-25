@@ -8,7 +8,9 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['**/*.test.ts'],
+    include: ['**/*.test.{ts,tsx}'],
     exclude: ['node_modules', '.next'],
+    environment: 'jsdom',
+    setupFiles: ['./vitest.setup.ts'],
   },
 });

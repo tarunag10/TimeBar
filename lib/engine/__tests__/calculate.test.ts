@@ -842,3 +842,56 @@ describe('Claim-specific guidance', () => {
     expect(result.reviewChecklist.some(c => c.includes('permission') || c.includes('Enforcement'))).toBe(true);
   });
 });
+
+// ────────────────────────────────────────────
+// 14. All 20 registered claim types pass input validation
+// ────────────────────────────────────────────
+describe('All claim types accepted by calculatorInputSchema', () => {
+  const allClaimTypes: { claimType: CalculationInput['claimType']; basePeriodYears: number }[] = [
+    { claimType: 'simple_contract', basePeriodYears: 6 },
+    { claimType: 'tort_non_pi', basePeriodYears: 6 },
+    { claimType: 'personal_injury', basePeriodYears: 3 },
+    { claimType: 'defamation', basePeriodYears: 1 },
+    { claimType: 'deed_specialty', basePeriodYears: 12 },
+    { claimType: 'professional_negligence', basePeriodYears: 6 },
+    { claimType: 'debt_recovery', basePeriodYears: 6 },
+    { claimType: 'contribution', basePeriodYears: 2 },
+    { claimType: 'recovery_of_land', basePeriodYears: 12 },
+    { claimType: 'breach_of_trust', basePeriodYears: 6 },
+    { claimType: 'judgment_enforcement', basePeriodYears: 6 },
+    { claimType: 'mortgage_principal', basePeriodYears: 12 },
+    { claimType: 'mortgage_interest', basePeriodYears: 6 },
+    { claimType: 'clinical_negligence', basePeriodYears: 3 },
+    { claimType: 'fatal_accident', basePeriodYears: 3 },
+    { claimType: 'product_liability', basePeriodYears: 3 },
+    { claimType: 'conversion', basePeriodYears: 6 },
+    { claimType: 'unjust_enrichment', basePeriodYears: 6 },
+    { claimType: 'latent_damage', basePeriodYears: 6 },
+    { claimType: 'hra_claim', basePeriodYears: 1 },
+  ];
+
+  for (const { claimType, basePeriodYears } of allClaimTypes) {
+    it(`${claimType}: validates and calculates the expected base period`, () => {
+      const result = calculate({
+        claimType,
+        answers: {
+          accrual_date: '2020-01-01',
+          act_or_omission_date: '2020-01-01',
+          knowledge_date_known: true,
+          knowledge_date: '2020-01-01',
+          disability_at_accrual: false,
+          fraud_concealment: false,
+          acknowledgment: false,
+          part_payment: false,
+          multiple_publications: false,
+          latent_damage: false,
+          fraudulent_breach: false,
+          trust_property_recovery: false,
+          multiple_interest_periods: false,
+        },
+      });
+      expect(result.scenarioSummary).not.toContain('Invalid input');
+      expect(result.primaryExpiryDate).toBe(`${2020 + basePeriodYears}-01-01`);
+    });
+  }
+});
