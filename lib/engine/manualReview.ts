@@ -92,6 +92,7 @@ export function checkManualReview(
   // Professional negligence: knowledge date unknown/disputed
   if (
     rule.claimType === 'professional_negligence' &&
+    !(answers.fraud_concealment === true && answers.section32_ground === 'deliberate_concealment') &&
     answers.knowledge_date_known === false
   ) {
     warnings.push(
@@ -104,7 +105,12 @@ export function checkManualReview(
   // the limitation period (s.11/s.14, s.14A, s.11A). Handle "unknown" and
   // "unsure" answers, and a "known" answer with no date supplied, for every
   // rule whose start rule depends on knowledge.
-  if (usesKnowledgeStart(rule)) {
+  const establishedConcealment = rule.startRule === 'knowledge_with_longstop' && rule.claimType !== 'product_liability' && answers.fraud_concealment === true && answers.section32_ground === 'deliberate_concealment';
+  if (rule.startRule === 'knowledge_with_longstop' && !establishedConcealment && !answers.act_or_omission_date) {
+    warnings.push('Act/omission date not provided: the applicable longstop cannot safely be calculated from accrual.');
+    explanationSteps.push('Independent longstop start date missing — manual review required.');
+  }
+  if (usesKnowledgeStart(rule) && !establishedConcealment) {
     const knowledgeKnown = answers.knowledge_date_known;
     const alreadyHandled =
       (rule.claimType === 'personal_injury' || rule.claimType === 'professional_negligence') &&
@@ -206,6 +212,39 @@ export function checkManualReview(
     explanationSteps.push('Fraud/concealment/mistake status uncertain — manual review required.');
   }
 
+  // Unsupported or ambiguous statutory interactions cannot be safely calculated.
+  function review(message: string) {
+    warnings.push(message);
+    explanationSteps.push('Statutory interaction requires manual review.');
+  }
+  if (answers.fraud_concealment === true) {
+    if (!rule.supportedModifiers.includes('fraud_concealment_mistake') || !answers.discovery_date)
+      review('Section 32 applicability and reasonable-diligence discovery date must be established.');
+    if (rule.startRule === 'knowledge_with_longstop' && !establishedConcealment)
+      review('Section 32 ground and longstop interaction require specialist review; fraud or mistake does not automatically remove sections 14A and 14B.');
+    if (answers.disability_at_accrual === true || answers.acknowledgment === true || answers.part_payment === true)
+      review('Combined section 32 and disability or fresh-accrual issues require a verified chronology.');
+    if (rule.claimType === 'recovery_of_land' || rule.claimType === 'conversion')
+      review('Section 32(3) innocent purchaser exception requires verification for property recovery.');
+  }
+  if (answers.disability_at_accrual === true && rule.startRule === 'knowledge_with_longstop' && rule.claimType !== 'product_liability')
+    review('Disability and latent-damage interactions require review under Latent Damage Act 1986, section 3.');
+  if (answers.disability_at_accrual === true && (answers.acknowledgment === true || answers.part_payment === true))
+    review('Combined disability and acknowledgment or payment requires a verified chronology.');
+  if (answers.disability_at_accrual === true && !rule.supportedModifiers.includes('disability'))
+    review('Disability effect for this claim category is not automated.');
+  if (answers.acknowledgment === true && !rule.supportedModifiers.includes('acknowledgment'))
+    review('Acknowledgment is not an automated extension for this claim category.');
+  if (answers.part_payment === true && !rule.supportedModifiers.includes('part_payment'))
+    review('Part payment is not an automated extension for this claim category.');
+  if ((answers.acknowledgment === true || answers.part_payment === true) &&
+      ['simple_contract', 'deed_specialty', 'unjust_enrichment'].includes(rule.claimType) &&
+      answers.liquidated_claim_confirmed !== true)
+    review('Section 29(5) requires confirmation of a debt or other qualifying liquidated pecuniary claim; not all breach of contract damages qualify.');
+  if (answers.acknowledgment === true && !answers.acknowledgment_date)
+    review('Acknowledgment indicated but acknowledgment date not provided. Fresh accrual could not be calculated.');
+  if (answers.part_payment === true && !answers.part_payment_date)
+    review('Part payment indicated but part payment date not provided. Fresh accrual could not be calculated.');
   // Ongoing disability with no cease date
   if (
     answers.disability_at_accrual === true &&
