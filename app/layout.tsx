@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import DisclaimerBanner from "@/components/DisclaimerBanner";
 import ThemeProvider from "@/components/ThemeProvider";
+import { APP_VERSION } from "@/lib/meta";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -49,7 +50,9 @@ export default function RootLayout({
           <DisclaimerBanner />
           <main id="main-content" role="main" className="relative z-10 flex-1">{children}</main>
           <footer className="relative z-10 py-4 text-center">
-            <p className="text-[10px] text-slate-600">Built for legal professionals</p>
+            <p className="text-[10px] text-slate-600">
+              TimeBar v{APP_VERSION} · England &amp; Wales only · Built for legal professionals
+            </p>
           </footer>
         </ThemeProvider>
       </body>

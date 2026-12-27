@@ -1,6 +1,6 @@
 {
-  "name": "timebar-init",
-  "version": "0.1.0",
+  "name": "timebar",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eval": "vitest run evals"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -37,5 +38,10 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.4"
+  },
+  "description": "England & Wales limitation period calculator with statute-grounded reasoning, deterministic tests and JSON API.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
   }
 }

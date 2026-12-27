@@ -17,11 +17,13 @@ export default function ReasoningAccordion({ result }: Props) {
       <button
         type="button"
         onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls="reasoning-panel"
         className="w-full flex items-center justify-between px-5 py-3.5 text-left cursor-pointer
           hover:bg-[var(--surface-hover)] transition-colors duration-200"
       >
         <div className="flex items-center gap-2.5">
-          <Scale className="w-3.5 h-3.5 text-[var(--accent)]" />
+          <Scale className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
           <span className="text-[13px] font-semibold text-slate-100">
             Reasoning &amp; Statute
           </span>
@@ -30,13 +32,14 @@ export default function ReasoningAccordion({ result }: Props) {
           animate={{ rotate: open ? 180 : 0 }}
           transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
-          <ChevronDown className="w-4 h-4 text-slate-300" />
+          <ChevronDown className="w-4 h-4 text-slate-300" aria-hidden="true" />
         </motion.div>
       </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
+            id="reasoning-panel"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}

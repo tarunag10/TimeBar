@@ -5,12 +5,13 @@ import { useSearchParams } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import { calculate } from '@/lib/engine/calculate';
 import { decodeShareState } from '@/lib/share';
-import { rules } from '@/lib/rules';
+import { getRule, hasRule } from '@/lib/rules';
 import { Rule } from '@/types/rules';
-import { getRule } from '@/lib/rules';
 
 function formatDisplayDate(isoDate: string): string {
-  return format(parseISO(isoDate), 'd MMMM yyyy');
+  const date = parseISO(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return format(date, 'd MMMM yyyy');
 }
 
 function priorityLabel(priority: 'normal' | 'high' | 'critical'): string {
@@ -32,7 +33,7 @@ function ReportContent() {
   const data = useMemo(() => {
     if (!shared) return null;
     const state = decodeShareState(shared);
-    if (!state || !state.claimType || !(state.claimType in rules)) return null;
+    if (!state || !state.claimType || !hasRule(state.claimType)) return null;
     const rule = getRule(state.claimType as Rule['claimType']);
     const result = calculate({ claimType: state.claimType as Rule['claimType'], answers: state.answers });
     return { rule, result, claimType: state.claimType, answers: state.answers };

@@ -21,8 +21,7 @@ const excluded = [
   'Detailed adverse possession regimes under Land Registration Act 2002',
   'Complex trust claims against third parties (knowing receipt/dishonest assistance)',
   'Complex mortgage possession proceedings strategy',
-  'Fatal accidents and dependency claims',
-  'Product liability specific rules',
+  'Scotland (Prescription and Limitation (Scotland) Act 1973) and Northern Ireland (Limitation (Northern Ireland) Order 1989)',
 ];
 
 export default function CoveragePage() {

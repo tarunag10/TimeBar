@@ -32,10 +32,12 @@ export default function DisclaimerBanner() {
             <AlertTriangle className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-[var(--accent-text)] shrink-0 mt-0.5 sm:mt-0" />
             <p className="text-[11px] text-[var(--accent-text)] leading-relaxed flex-1">
               This tool gives an informational estimate, not legal advice. Limitation analysis depends
-              on case facts, disputed evidence, and judicial discretion. Always verify with a qualified
-              legal professional.
+              on case facts, disputed evidence, and judicial discretion; human practitioner review is
+              required. Covers England &amp; Wales only (Scotland and Northern Ireland differ). Always
+              verify with a qualified legal professional.
             </p>
             <button
+              type="button"
               onClick={() => {
                 setVisible(false);
                 try { localStorage.setItem(DISMISSED_KEY, 'true'); } catch { /* ignore */ }

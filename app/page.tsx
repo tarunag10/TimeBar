@@ -16,7 +16,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { claimTypes } from '@/lib/rules';
 import { addHistoryEntry, trackEvent } from '@/lib/storage';
 import { decodeShareState } from '@/lib/share';
-import { rules } from '@/lib/rules';
+import { hasRule } from '@/lib/rules';
 
 function HomePageContent() {
   const searchParams = useSearchParams();
@@ -31,7 +31,7 @@ function HomePageContent() {
     const shared = searchParams.get('s');
     if (!shared) return;
     const state = decodeShareState(shared);
-    if (state && state.claimType && state.answers && state.claimType in rules) {
+    if (state && state.claimType && state.answers && hasRule(state.claimType)) {
       queueMicrotask(() => {
         setSelectedClaim(state.claimType as Rule['claimType']);
         setAnswers(state.answers);
