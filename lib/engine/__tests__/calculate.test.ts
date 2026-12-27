@@ -232,7 +232,9 @@ describe('Modifiers', () => {
     const result = calculate({
       claimType: 'simple_contract',
       answers: {
-        accrual_date: '2010-01-01',
+        // Accrual within the 6-year period at this test's frozen date, so the
+        // 2024 acknowledgment is made before the claim is time-barred.
+        accrual_date: daysFromNow(-(2 * 365)),
         disability_at_accrual: false,
         fraud_concealment: false,
         acknowledgment: true,
@@ -267,7 +269,9 @@ describe('Modifiers', () => {
     const result = calculate({
       claimType: 'debt_recovery',
       answers: {
-        accrual_date: '2010-01-01',
+        // Accrual within the 6-year period at this test's frozen date, so the
+        // 2024 part payment is made before the claim is time-barred.
+        accrual_date: daysFromNow(-(2 * 365)),
         disability_at_accrual: false,
         fraud_concealment: false,
         acknowledgment: false,
@@ -319,7 +323,9 @@ describe('Modifiers', () => {
     const result = calculate({
       claimType: 'simple_contract',
       answers: {
-        accrual_date: '2010-01-01',
+        // Accrual within the 6-year period at this test's frozen date, so both
+        // fresh-accrual events fall inside the running period.
+        accrual_date: daysFromNow(-(2 * 365)),
         disability_at_accrual: false,
         fraud_concealment: false,
         acknowledgment: true,

@@ -70,4 +70,38 @@ describe('generateIcsContent', () => {
     const ics = generateIcsContent({ result, claimType: 'simple_contract' })!;
     expect(ics).toContain('DTSTART;VALUE=DATE:20310320');
   });
+
+  it('returns null for an unknown claim type instead of throwing', () => {
+    expect(generateIcsContent({ result: makeResult(), claimType: 'not_a_claim' })).toBeNull();
+  });
+
+  it('writes DTSTAMP as a UTC timestamp', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2025-06-15T23:30:00+02:00'));
+    try {
+      const ics = generateIcsContent({ result: makeResult(), claimType: 'simple_contract' })!;
+      // 23:30 at UTC+2 is 21:30 UTC; the old code formatted local time with a "Z" suffix.
+      expect(ics).toContain('DTSTAMP:20250615T213000Z');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('escapes commas and semicolons in TEXT values and folds long lines to 75 octets', () => {
+    const ics = generateIcsContent({ result: makeResult(), claimType: 'simple_contract' })!;
+    expect(ics).toContain('Statute: Limitation Act 1980\\, s.5\\n');
+    expect(ics.endsWith('\r\n')).toBe(true);
+    const encoder = new TextEncoder();
+    for (const line of ics.split('\r\n')) {
+      expect(encoder.encode(line).length, line).toBeLessThanOrEqual(75);
+    }
+  });
+
+  it('includes the jurisdiction and human-review disclaimer in the description', () => {
+    const ics = generateIcsContent({ result: makeResult(), claimType: 'simple_contract' })!;
+    // Unfold RFC 5545 continuation lines before checking text content.
+    const unfolded = ics.replace(/\r\n /g, '');
+    expect(unfolded).toContain('England & Wales only');
+    expect(unfolded).toContain('Human practitioner review');
+  });
 });

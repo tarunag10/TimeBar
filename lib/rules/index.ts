@@ -152,6 +152,13 @@ export const claimCategories: ClaimCategory[] = [
 
 export const claimTypes = claimCategories.flatMap((cat) => cat.items);
 
+/** Type guard for a known claim type (uses own properties so prototype keys like `toString` are rejected). */
+export function hasRule(claimType: string): claimType is Rule['claimType'] {
+  return Object.prototype.hasOwnProperty.call(rules, claimType);
+}
+
 export function getRule(claimType: Rule['claimType']): Rule {
+  // Callers should check `hasRule()` first when the claim type is untrusted
+  // (for example a share link); an unknown key returns undefined here.
   return rules[claimType];
 }

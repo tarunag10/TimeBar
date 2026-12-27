@@ -55,7 +55,16 @@ function safeSetJSON<T>(key: string, value: T): void {
 // ── History ────────────────────────────────
 
 export function getHistory(): HistoryEntry[] {
-  return safeGetJSON<HistoryEntry[]>(HISTORY_KEY) ?? [];
+  const stored = safeGetJSON<HistoryEntry[]>(HISTORY_KEY);
+  if (!Array.isArray(stored)) return [];
+  return stored.filter((entry): entry is HistoryEntry => {
+    return (
+      typeof entry === 'object' &&
+      entry !== null &&
+      typeof entry.id === 'string' &&
+      typeof entry.claimType === 'string'
+    );
+  });
 }
 
 export function addHistoryEntry(entry: Omit<HistoryEntry, 'id' | 'timestamp'>): void {
@@ -93,9 +102,15 @@ export function clearHistory(): void {
 
 export function clearAllData(): void {
   if (isBrowser()) {
-    localStorage.removeItem(HISTORY_KEY);
-    localStorage.removeItem(ANALYTICS_KEY);
-    localStorage.removeItem('timebar_disclaimer_dismissed');
+    try {
+      localStorage.removeItem(HISTORY_KEY);
+      localStorage.removeItem(ANALYTICS_KEY);
+      localStorage.removeItem('timebar_disclaimer_dismissed');
+      localStorage.removeItem('timebar_draft');
+      localStorage.removeItem('timebar_onboarded');
+    } catch {
+      // storage unavailable — ignore
+    }
   }
 }
 
@@ -151,7 +166,8 @@ export function setOnboarded(): void {
 // ── Analytics ──────────────────────────────
 
 export function getAnalyticsEvents(): AnalyticsEvent[] {
-  return safeGetJSON<AnalyticsEvent[]>(ANALYTICS_KEY) ?? [];
+  const stored = safeGetJSON<AnalyticsEvent[]>(ANALYTICS_KEY);
+  return Array.isArray(stored) ? stored : [];
 }
 
 export function trackEvent(event: Omit<AnalyticsEvent, 'timestamp'>): void {

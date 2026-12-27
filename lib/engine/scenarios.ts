@@ -1,6 +1,9 @@
-import { addYears, differenceInCalendarDays, format, parseISO } from 'date-fns';
+import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { Rule, ScenarioTimeline } from '@/types/rules';
 import { addPeriod } from './utils';
+
+/** Period running from the date of knowledge (s.14A / s.11A Limitation Act 1980). */
+const KNOWLEDGE_PERIOD = { unit: 'years', value: 3 } as const;
 
 type Answers = Record<string, string | boolean | undefined>;
 
@@ -48,8 +51,8 @@ export function buildScenarioTimelines(
       }
     }
     if (rule.startRule === 'knowledge_with_longstop') {
-      const knowledgeCandidate = addYears(knowledgeDate, 3);
-      const accrualCandidate = addYears(accrualDate, 6);
+      const knowledgeCandidate = addPeriod(knowledgeDate, KNOWLEDGE_PERIOD);
+      const accrualCandidate = addPeriod(accrualDate, rule.basePeriod);
       let candidate = knowledgeCandidate > accrualCandidate ? knowledgeCandidate : accrualCandidate;
       if (longstopExpiry && candidate > longstopExpiry) {
         candidate = longstopExpiry;

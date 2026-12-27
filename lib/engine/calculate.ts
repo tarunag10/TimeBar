@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, parseISO, format } from 'date-fns';
 import { Rule, CalculationInput, CalculationResult } from '@/types/rules';
-import { getRule } from '@/lib/rules';
+import { getRule, hasRule } from '@/lib/rules';
 import { calculatorInputSchema } from '@/lib/validation/calculatorSchema';
 import { addPeriod } from './utils';
 import { checkManualReview } from './manualReview';
@@ -8,6 +8,22 @@ import { applyModifiers } from './modifiers';
 import { buildExplanation } from './explain';
 import { buildProceduralMilestones } from './procedural';
 import { buildScenarioTimelines } from './scenarios';
+
+/** Period running from the date of knowledge (s.14A / s.11A Limitation Act 1980). */
+const KNOWLEDGE_PERIOD = { unit: 'years', value: 3 } as const;
+
+/** Statute reference for the longstop that caps a knowledge-based period. */
+function longstopReference(rule: Rule): string {
+  if (rule.claimType === 'product_liability') {
+    return 'Consumer Protection Act 1987, Sch.1 para.1';
+  }
+  return 's.14B Limitation Act 1980';
+}
+
+function longstopRunsFrom(rule: Rule): string {
+  if (rule.claimType === 'product_liability') return 'the date the product was supplied';
+  return 'the date of the negligent act or omission';
+}
 
 function determineStartDate(rule: Rule, answers: Record<string, string | boolean | undefined>): Date | null {
   const accrualStr = answers.accrual_date as string | undefined;
@@ -46,7 +62,7 @@ function determineKnowledgeRuleExpiry(rule: Rule, answers: Record<string, string
     const knowledgeStr = answers.knowledge_date as string | undefined;
     if (knowledgeStr) {
       const knowledgeDate = parseISO(knowledgeStr);
-      const knowledgeExpiry = addPeriod(knowledgeDate, { unit: 'years', value: 3 });
+      const knowledgeExpiry = addPeriod(knowledgeDate, KNOWLEDGE_PERIOD);
       return knowledgeExpiry > accrualExpiry ? knowledgeExpiry : accrualExpiry;
     }
   }
@@ -148,11 +164,10 @@ export function calculate(input: CalculationInput): CalculationResult {
   // Validate input with Zod schema
   const parsed = calculatorInputSchema.safeParse(input);
   if (!parsed.success) {
-    // Guard: claimType may be invalid, so getRule could throw
-    let rule: Rule;
-    try {
-      rule = getRule(input.claimType);
-    } catch {
+    const validationWarnings = ['Invalid input data: ' + parsed.error.issues.map((i) => i.message).join('; ')];
+    // Guard: claimType may be invalid or unknown, so getRule may return undefined.
+    const rule = hasRule(input.claimType) ? getRule(input.claimType) : undefined;
+    if (!rule) {
       // Fallback rule reference for the error result
       return {
         status: 'manual_review',
@@ -168,7 +183,7 @@ export function calculate(input: CalculationInput): CalculationResult {
         ],
         proceduralMilestones: [{ title: 'Specialist procedural review', priority: 'critical', note: 'Confirm the applicable procedural route before relying on any deadline.' }],
         scenarioTimelines: [],
-        warnings: ['Invalid input data: ' + parsed.error.issues.map((i) => i.message).join('; ')],
+        warnings: validationWarnings,
         explanationSteps: ['Cannot calculate: input validation failed.'],
         statuteRefs: [],
         appliedModifiers: [],
@@ -189,7 +204,7 @@ export function calculate(input: CalculationInput): CalculationResult {
       ],
       proceduralMilestones: buildProceduralMilestones('manual_review', null, new Date()),
       scenarioTimelines: [],
-      warnings: ['Invalid input data: ' + parsed.error.issues.map((i) => i.message).join('; ')],
+      warnings: validationWarnings,
       explanationSteps: ['Cannot calculate: input validation failed.'],
       statuteRefs: [rule.statuteRef],
       appliedModifiers: [],
@@ -247,18 +262,25 @@ export function calculate(input: CalculationInput): CalculationResult {
     // s.14B longstop runs from the date of the negligent act or omission,
     // NOT from the date of damage/accrual. Use act_or_omission_date if available,
     // falling back to accrual_date for backwards compatibility.
-    const longstopBaseStr = (answers.act_or_omission_date as string | undefined) || (answers.accrual_date as string | undefined);
+    // CPA 1987 longstop runs from the date the product was supplied.
+    const actStr = answers.act_or_omission_date as string | undefined;
+    const longstopBaseStr = actStr || (answers.accrual_date as string | undefined);
     if (longstopBaseStr) {
       longstopExpiry = addPeriod(parseISO(longstopBaseStr), rule.longstopPeriod);
+      if (!actStr) {
+        modifierResult.warnings.push(
+          `Act/omission date not provided: the ${rule.longstopPeriod.value}-${rule.longstopPeriod.unit.replace(/s$/, '')} longstop has been calculated from the accrual date (${format(parseISO(longstopBaseStr), 'd MMMM yyyy')}) as a fallback. Confirm ${longstopRunsFrom(rule)}.`
+        );
+      }
       if (finalExpiry > longstopExpiry) {
         finalExpiry = longstopExpiry;
         adjustedExpiry = longstopExpiry;
         longstopApplied = true;
         modifierResult.appliedModifiers.push(
-          `Longstop cap (${rule.longstopPeriod.value} ${rule.longstopPeriod.unit} from date of act/omission)`
+          `Longstop cap (${rule.longstopPeriod.value} ${rule.longstopPeriod.unit} from ${longstopRunsFrom(rule)})`
         );
         modifierResult.warnings.push(
-          'The calculated date has been capped by the 15-year longstop (s.14B Limitation Act 1980), which runs from the date of the negligent act or omission.'
+          `The calculated date has been capped by the ${rule.longstopPeriod.value}-year longstop (${longstopReference(rule)}), which runs from ${longstopRunsFrom(rule)}.`
         );
       }
     }
@@ -296,9 +318,14 @@ export function calculate(input: CalculationInput): CalculationResult {
   const warnings: string[] = [...modifierResult.warnings];
 
   // Add PI/defamation discretion warnings
-  if (rule.claimType === 'personal_injury') {
+  if (rule.claimType === 'personal_injury' || rule.claimType === 'clinical_negligence') {
     warnings.push(
       'The court has discretion under s.33 Limitation Act 1980 to disapply the time limit in personal injury cases. This tool cannot predict the exercise of judicial discretion.'
+    );
+  }
+  if (rule.claimType === 'fatal_accident') {
+    warnings.push(
+      'The court has discretion under s.33 Limitation Act 1980 to disapply the time limit for fatal accident claims (applied by s.12(1) Fatal Accidents Act 1976). This tool cannot predict the exercise of judicial discretion.'
     );
   }
   if (rule.claimType === 'defamation') {
