@@ -81,7 +81,9 @@ export function buildExplanation(
     }
   }
   steps.push(`Likely limitation expiry: ${formatDate(finalExpiry)}`);
-  steps.push(
+  if (rule.claimType === 'hra_claim') {
+    steps.push('Counting: HRA s.7(5) includes the date of the act; stricter procedural deadlines and equitable extension require review.');
+  } else steps.push(
     `Counting: the day of accrual is excluded (exclusive counting). The expiry date of ${formatDate(finalExpiry)} is the last day on which proceedings may be issued — the claim is in time if issued on or before that date. Verify court opening hours and issue formalities before relying on the final day.`
   );
 

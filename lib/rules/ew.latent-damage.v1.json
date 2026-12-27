@@ -28,14 +28,14 @@
       "id": "act_or_omission_date",
       "type": "date",
       "label": "Date of the negligent act or omission",
-      "helpText": "The date on which the defendant committed the negligent act or omission — for example, the date of a negligent survey, the date defective building work was completed, or the date negligent advice was given. The 15-year longstop under s.14B runs from this date.",
+      "helpText": "The date on which the defendant committed the negligent act or omission \u2014 for example, the date of a negligent survey, the date defective building work was completed, or the date negligent advice was given. The 15-year longstop under s.14B runs from this date.",
       "required": true
     },
     {
       "id": "accrual_date",
       "type": "date",
       "label": "Date damage first occurred",
-      "helpText": "The date on which the claimant first suffered measurable damage as a result of the negligence. For latent damage, this may be much later than the negligent act — for example, the date a building defect first causes physical damage.",
+      "helpText": "The date on which the claimant first suffered measurable damage as a result of the negligence. For latent damage, this may be much later than the negligent act \u2014 for example, the date a building defect first causes physical damage.",
       "required": true
     },
     {
@@ -80,6 +80,35 @@
       "label": "Was there fraud, deliberate concealment, or mistake?",
       "helpText": "Under s.32 Limitation Act 1980, if the defendant deliberately concealed relevant facts, the limitation period does not begin until the claimant discovered or could with reasonable diligence have discovered the concealment.",
       "required": true
+    },
+    {
+      "id": "section32_ground",
+      "type": "select",
+      "label": "Which section 32 ground is established?",
+      "helpText": "Only deliberate concealment under section 32(1)(b), including section 32(2) where established, removes sections 14A and 14B. Select unsure if the pleaded ground or reasonable-diligence discovery date is disputed.",
+      "required": true,
+      "options": [
+        {
+          "value": "deliberate_concealment",
+          "label": "Deliberate concealment (s.32(1)(b))"
+        },
+        {
+          "value": "fraud",
+          "label": "Action based on fraud (s.32(1)(a))"
+        },
+        {
+          "value": "mistake",
+          "label": "Relief from mistake (s.32(1)(c))"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure / multiple grounds"
+        }
+      ],
+      "showWhen": {
+        "field": "fraud_concealment",
+        "equals": true
+      }
     },
     {
       "id": "discovery_date",

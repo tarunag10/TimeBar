@@ -41,7 +41,16 @@ export function applyModifiers(
     const ceasedStr = answers.disability_ceased_date as string | undefined;
     if (ceasedStr) {
       const ceasedDate = parseISO(ceasedStr);
-      const disabilityExpiry = addPeriod(ceasedDate, rule.basePeriod);
+      // Section 28(1) defaults to six years, subject to express exceptions
+      // for defamation (4A), contribution (5), injury/death (6) and product liability (7).
+      const years = rule.claimType === 'defamation' ? 1 : rule.claimType === 'contribution' ? 2 :
+        ['personal_injury', 'clinical_negligence', 'fatal_accident', 'product_liability'].includes(rule.claimType) ? 3 : 6;
+      let disabilityExpiry = addPeriod(ceasedDate, { unit: 'years', value: years });
+      // Section 28(4): 30-year disability-only outer limit for land or money charged on land.
+      if (['recovery_of_land', 'mortgage_principal', 'mortgage_interest'].includes(rule.claimType)) {
+        const cap = addPeriod(startDate, { unit: 'years', value: 30 });
+        if (disabilityExpiry > cap) disabilityExpiry = cap;
+      }
       if (disabilityExpiry.getTime() > expiry.getTime()) {
         expiry = disabilityExpiry;
         appliedModifiers.push('Disability (s.28 Limitation Act 1980)');

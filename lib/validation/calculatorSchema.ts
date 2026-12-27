@@ -91,9 +91,18 @@ export const calculatorInputSchema = z
     answers: z.record(z.string(), z.union([z.string(), z.boolean(), z.undefined()])),
   })
   .superRefine((input, ctx) => {
+    if (input.answers.section32_ground !== undefined && !['deliberate_concealment', 'fraud', 'mistake', 'unsure', ''].includes(input.answers.section32_ground as string)) {
+      ctx.addIssue({ code: 'custom', path: ['answers', 'section32_ground'], message: 'Unknown section 32 ground' });
+    }
+    for (const key of ['knowledge_date_known','disability_at_accrual','fraud_concealment','acknowledgment','part_payment','liquidated_claim_confirmed','latent_damage','multiple_publications','multiple_interest_periods','fraudulent_breach','trust_property_recovery']) {
+      const value = input.answers[key];
+      if (value !== undefined && typeof value !== 'boolean' && value !== 'unsure') {
+        ctx.addIssue({code:'custom',path:['answers',key],message:'Expected yes, no or unsure'});
+      }
+    }
     for (const key of DATE_ANSWER_KEYS) {
       const value = input.answers[key];
-      if (typeof value === 'string' && value !== '' && !isValidIsoDate(value)) {
+      if (value !== undefined && (typeof value !== 'string' || (value !== '' && !isValidIsoDate(value)))) {
         ctx.addIssue({
           code: 'custom',
           path: ['answers', key],

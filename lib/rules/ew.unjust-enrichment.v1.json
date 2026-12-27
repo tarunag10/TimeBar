@@ -6,7 +6,7 @@
   "statuteRef": {
     "act": "Limitation Act 1980",
     "section": "s.5 (by analogy) / s.32(1)(c)",
-    "label": "Restitutionary claims — time limit for actions founded on quasi-contract or mistake"
+    "label": "Restitutionary claims \u2014 time limit for actions founded on quasi-contract or mistake"
   },
   "version": "1.0.0",
   "lastReviewed": "2026-04-20",
@@ -26,7 +26,7 @@
       "id": "accrual_date",
       "type": "date",
       "label": "Date the enrichment arose",
-      "helpText": "The date on which the defendant received the unjust enrichment — for example, the date of a mistaken payment, the date a benefit was conferred under a failed contract, or the date an overpayment was made.",
+      "helpText": "The date on which the defendant received the unjust enrichment \u2014 for example, the date of a mistaken payment, the date a benefit was conferred under a failed contract, or the date an overpayment was made.",
       "required": true
     },
     {
@@ -64,6 +64,13 @@
         "field": "fraud_concealment",
         "equals": true
       }
+    },
+    {
+      "id": "liquidated_claim_confirmed",
+      "type": "boolean",
+      "label": "If relying on acknowledgment or part payment, is this a debt or other liquidated pecuniary claim?",
+      "helpText": "Section 29(5) does not extend an unliquidated damages claim. Confirm the claim is legally liquidated and that the acknowledgment or payment meets sections 29\u201330. Leave unanswered if neither is relied upon.",
+      "required": false
     },
     {
       "id": "acknowledgment",
@@ -110,7 +117,7 @@
   ],
   "notes": [
     "Restitutionary claims are classified as quasi-contractual for limitation purposes, attracting the 6-year period by analogy with s.5.",
-    "The s.32(1)(c) mistake provision is particularly important for mistaken payments — it postpones the start of limitation until the mistake is discovered.",
+    "The s.32(1)(c) mistake provision is particularly important for mistaken payments \u2014 it postpones the start of limitation until the mistake is discovered.",
     "Following Kleinwort Benson v Lincoln City Council [1999], claims to recover money paid under a mistake of law are subject to the same limitation rules as mistake of fact.",
     "Change of position is a defence to unjust enrichment, not a limitation point, but may affect recoverability."
   ]
