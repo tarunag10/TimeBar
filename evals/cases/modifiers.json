@@ -1,0 +1,151 @@
+{
+  "description": "Modifiers: s.28 disability, s.29 acknowledgment/part payment (including s.29(7) bar), s.32 fraud/concealment.",
+  "cases": [
+    {
+      "id": "disability-extends",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2010-01-01",
+        "disability_at_accrual": true,
+        "disability_ceased_date": "2023-01-01"
+      },
+      "expect": {
+        "status": "live",
+        "adjustedExpiryDate": "2029-01-01",
+        "appliedModifiersContains": ["Disability (s.28 Limitation Act 1980)"]
+      }
+    },
+    {
+      "id": "disability-never-shortens",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "disability_at_accrual": true,
+        "disability_ceased_date": "2019-06-01"
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-01-01",
+        "adjustedExpiryDate": null,
+        "warningsContain": ["Disability ceased date precedes the accrual date"]
+      }
+    },
+    {
+      "id": "acknowledgment-within-period",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2023-01-01",
+        "acknowledgment": true,
+        "acknowledgment_date": "2024-06-01"
+      },
+      "expect": {
+        "status": "live",
+        "adjustedExpiryDate": "2030-06-01",
+        "appliedModifiersContains": ["Acknowledgment — fresh accrual (s.29 Limitation Act 1980)"]
+      }
+    },
+    {
+      "id": "acknowledgment-does-not-revive-barred-claim",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2010-01-01",
+        "acknowledgment": true,
+        "acknowledgment_date": "2020-01-01"
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2016-01-01",
+        "adjustedExpiryDate": null,
+        "warningsContain": ["s.29(7)"]
+      }
+    },
+    {
+      "id": "part-payment-within-period",
+      "claimType": "debt_recovery",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2023-01-01",
+        "part_payment": true,
+        "part_payment_date": "2024-06-01"
+      },
+      "expect": {
+        "status": "live",
+        "adjustedExpiryDate": "2030-06-01",
+        "appliedModifiersContains": ["Part payment — fresh accrual (s.29 Limitation Act 1980)"]
+      }
+    },
+    {
+      "id": "part-payment-does-not-revive-barred-claim",
+      "claimType": "debt_recovery",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2010-01-01",
+        "part_payment": true,
+        "part_payment_date": "2020-01-01"
+      },
+      "expect": {
+        "adjustedExpiryDate": null,
+        "warningsContain": ["Part payment was made after the claim was already time-barred"]
+      }
+    },
+    {
+      "id": "acknowledgment-then-payment-chained",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2023-01-01",
+        "acknowledgment": true,
+        "acknowledgment_date": "2024-06-01",
+        "part_payment": true,
+        "part_payment_date": "2029-06-01"
+      },
+      "expect": {
+        "status": "live",
+        "adjustedExpiryDate": "2035-06-01",
+        "appliedModifiersContains": [
+          "Acknowledgment — fresh accrual (s.29 Limitation Act 1980)",
+          "Part payment — fresh accrual (s.29 Limitation Act 1980)"
+        ]
+      }
+    },
+    {
+      "id": "acknowledgment-missing-date-warning",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": { "accrual_date": "2023-01-01", "acknowledgment": true },
+      "expect": {
+        "warningsContain": ["Acknowledgment indicated but acknowledgment date not provided"]
+      }
+    },
+    {
+      "id": "fraud-discovery-postpones",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "fraud_concealment": true,
+        "discovery_date": "2023-01-01"
+      },
+      "expect": {
+        "status": "live",
+        "adjustedExpiryDate": "2029-01-01",
+        "appliedModifiersContains": ["Fraud/concealment/mistake postponement (s.32 Limitation Act 1980)"]
+      }
+    },
+    {
+      "id": "fraud-discovery-before-accrual-no-postponement",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "fraud_concealment": true,
+        "discovery_date": "2015-01-01"
+      },
+      "expect": { "primaryExpiryDate": "2026-01-01", "adjustedExpiryDate": null }
+    }
+  ]
+}

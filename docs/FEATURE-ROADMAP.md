@@ -1,7 +1,7 @@
 # TimeBar — Feature Roadmap
 
 > Current as of April 2026. Based on codebase audit, PRD review, and gap analysis.
-> All 26 audit issues resolved. 13 claim types supported. Production build passing.
+> All 26 audit issues resolved. 20 claim types supported. Production build passing.
 
 ---
 

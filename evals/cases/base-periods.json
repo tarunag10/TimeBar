@@ -1,0 +1,296 @@
+{
+  "description": "Base limitation periods for every supported England & Wales claim type (deterministic golden cases).",
+  "cases": [
+    {
+      "id": "simple-contract-6y-live",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01"
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-01-01",
+        "adjustedExpiryDate": null
+      }
+    },
+    {
+      "id": "simple-contract-expires-today",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2019-01-15"
+      },
+      "expect": {
+        "status": "expires_today",
+        "primaryExpiryDate": "2025-01-15",
+        "daysRemaining": 0
+      }
+    },
+    {
+      "id": "simple-contract-expired-yesterday",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2019-01-14"
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2025-01-14",
+        "daysRemaining": -1
+      }
+    },
+    {
+      "id": "deed-specialty-12y",
+      "claimType": "deed_specialty",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2014-06-30"
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-06-30"
+      }
+    },
+    {
+      "id": "tort-non-pi-6y",
+      "claimType": "tort_non_pi",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "latent_damage": false
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "defamation-1y",
+      "claimType": "defamation",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2024-03-01",
+        "multiple_publications": false
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2025-03-01",
+        "warningsContain": [
+          "s.32A"
+        ]
+      }
+    },
+    {
+      "id": "personal-injury-3y-from-knowledge",
+      "claimType": "personal_injury",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2022-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2023-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-01-01",
+        "warningsContain": [
+          "s.33"
+        ]
+      }
+    },
+    {
+      "id": "clinical-negligence-3y",
+      "claimType": "clinical_negligence",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2022-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2022-06-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2025-06-01",
+        "warningsContain": [
+          "s.33"
+        ]
+      }
+    },
+    {
+      "id": "fatal-accident-3y",
+      "claimType": "fatal_accident",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2022-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2022-06-01",
+        "disability_at_accrual": false
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2025-06-01",
+        "warningsContain": [
+          "s.33"
+        ]
+      }
+    },
+    {
+      "id": "contribution-2y",
+      "claimType": "contribution",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2023-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2025-01-01"
+      }
+    },
+    {
+      "id": "hra-claim-1y",
+      "claimType": "hra_claim",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2024-01-01"
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2025-01-01"
+      }
+    },
+    {
+      "id": "recovery-of-land-12y",
+      "claimType": "recovery_of_land",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2014-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "breach-of-trust-6y",
+      "claimType": "breach_of_trust",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2015-01-01",
+        "fraudulent_breach": false,
+        "trust_property_recovery": false,
+        "disability_at_accrual": false
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2021-01-01"
+      }
+    },
+    {
+      "id": "mortgage-principal-12y",
+      "claimType": "mortgage_principal",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2010-01-01"
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2022-01-01"
+      }
+    },
+    {
+      "id": "mortgage-interest-6y",
+      "claimType": "mortgage_interest",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "multiple_interest_periods": false
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "conversion-6y",
+      "claimType": "conversion",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "unjust-enrichment-6y",
+      "claimType": "unjust_enrichment",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2015-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2021-01-01"
+      }
+    },
+    {
+      "id": "judgment-enforcement-6y-live",
+      "claimType": "judgment_enforcement",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01"
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-01-01"
+      }
+    },
+    {
+      "id": "latent-damage-6y-vs-3y-knowledge",
+      "claimType": "latent_damage",
+      "asOf": "2025-01-15",
+      "answers": {
+        "act_or_omission_date": "2018-01-01",
+        "accrual_date": "2018-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2020-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2024-01-01"
+      }
+    },
+    {
+      "id": "product-liability-3y-from-knowledge",
+      "claimType": "product_liability",
+      "asOf": "2025-01-15",
+      "answers": {
+        "act_or_omission_date": "2020-01-01",
+        "accrual_date": "2020-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2021-01-01",
+        "disability_at_accrual": false
+      },
+      "expect": {
+        "status": "expired",
+        "primaryExpiryDate": "2024-01-01",
+        "adjustedExpiryDate": null,
+        "scenarioLatestExpiryDate": "2024-01-01"
+      }
+    }
+  ]
+}
