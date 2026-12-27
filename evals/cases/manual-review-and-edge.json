@@ -1,0 +1,228 @@
+{
+  "description": "Manual review triggers, uncertain answers, leap years, month ends and invalid input.",
+  "cases": [
+    {
+      "id": "missing-accrual-date",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {},
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "Required date information is missing."
+        ]
+      }
+    },
+    {
+      "id": "pi-knowledge-unknown",
+      "claimType": "personal_injury",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "knowledge_date_known": false
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "s.11/s.14 Limitation Act 1980"
+        ]
+      }
+    },
+    {
+      "id": "pi-knowledge-unsure",
+      "claimType": "personal_injury",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "knowledge_date_known": "unsure"
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "uncertainty about the claimant"
+        ]
+      }
+    },
+    {
+      "id": "pi-knowledge-known-but-missing-date",
+      "claimType": "personal_injury",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "knowledge_date_known": true
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "date of knowledge is known but no date was provided"
+        ]
+      }
+    },
+    {
+      "id": "clinical-negligence-knowledge-unknown",
+      "claimType": "clinical_negligence",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "knowledge_date_known": false
+      },
+      "expect": {
+        "status": "manual_review"
+      }
+    },
+    {
+      "id": "disability-unsure",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "disability_at_accrual": "unsure"
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "uncertainty about whether the claimant was under a disability"
+        ]
+      }
+    },
+    {
+      "id": "fraud-unsure",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "fraud_concealment": "unsure"
+      },
+      "expect": {
+        "status": "manual_review"
+      }
+    },
+    {
+      "id": "defamation-multiple-publications",
+      "claimType": "defamation",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2024-01-01",
+        "multiple_publications": true
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "s.8 Defamation Act 2013"
+        ]
+      }
+    },
+    {
+      "id": "defamation-multiple-publications-unsure",
+      "claimType": "defamation",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2024-01-01",
+        "multiple_publications": "unsure"
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "You answered \"Unsure\""
+        ]
+      }
+    },
+    {
+      "id": "tort-latent-damage-indicated",
+      "claimType": "tort_non_pi",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "latent_damage": true
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "s.14A Limitation Act 1980"
+        ]
+      }
+    },
+    {
+      "id": "breach-of-trust-fraudulent",
+      "claimType": "breach_of_trust",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "fraudulent_breach": true
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "s.21(1)(a)"
+        ]
+      }
+    },
+    {
+      "id": "judgment-enforcement-over-6-years",
+      "claimType": "judgment_enforcement",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2010-01-01"
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "permission"
+        ]
+      }
+    },
+    {
+      "id": "leap-day-accrual",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-02-29"
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2026-02-28"
+      }
+    },
+    {
+      "id": "month-end-accrual",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2021-01-31"
+      },
+      "expect": {
+        "status": "live",
+        "primaryExpiryDate": "2027-01-31"
+      }
+    },
+    {
+      "id": "invalid-calendar-date",
+      "claimType": "simple_contract",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-02-31"
+      },
+      "expect": {
+        "status": "manual_review",
+        "warningsContain": [
+          "not a valid date"
+        ]
+      }
+    },
+    {
+      "id": "unknown-claim-type",
+      "claimType": "not_a_claim",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01"
+      },
+      "expect": {
+        "status": "manual_review",
+        "ruleVersion": "unknown",
+        "warningsContain": [
+          "Invalid input data"
+        ]
+      }
+    }
+  ]
+}

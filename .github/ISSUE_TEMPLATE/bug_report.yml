@@ -1,0 +1,70 @@
+name: Bug report
+description: Report an incorrect date, statute reference or UI problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include confidential client details. If the bug concerns legal accuracy,
+        include the claim type, dates used and the statute you rely on.
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown in the footer (TimeBar vX.Y.Z) or GET /api/meta
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: claim-type
+    attributes:
+      label: Claim type
+      options:
+        - simple_contract
+        - deed_specialty
+        - debt_recovery
+        - tort_non_pi
+        - personal_injury
+        - clinical_negligence
+        - fatal_accident
+        - defamation
+        - professional_negligence
+        - latent_damage
+        - product_liability
+        - contribution
+        - recovery_of_land
+        - breach_of_trust
+        - judgment_enforcement
+        - mortgage_principal
+        - mortgage_interest
+        - conversion
+        - unjust_enrichment
+        - hra_claim
+        - Other / all
+    validations:
+      required: true
+  - type: input
+    id: dates
+    attributes:
+      label: Dates used
+      description: e.g. accrual_date=2020-01-01, knowledge_date=2023-06-01
+    validations:
+      required: false
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and why (statute reference if relevant)
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Share link or reproduction steps
+    validations:
+      required: false

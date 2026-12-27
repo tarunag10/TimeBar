@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, HelpCircle } from 'lucide-react';
 import { Rule, Question, SelectOption } from '@/types/rules';
@@ -15,10 +15,12 @@ type Props = {
 function BooleanInput({
   value,
   onChange,
+  labelId,
 }: {
   question: Question;
   value: boolean | string | undefined;
   onChange: (val: boolean | string) => void;
+  labelId?: string;
 }) {
   const options = [
     { label: 'Yes', val: true },
@@ -27,13 +29,18 @@ function BooleanInput({
   ];
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+    <div
+      className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap"
+      role="group"
+      aria-labelledby={labelId}
+    >
       {options.map((opt) => {
         const isSelected = value === opt.val;
         return (
           <motion.button
             key={opt.label}
             type="button"
+            aria-pressed={isSelected}
             whileTap={{ scale: 0.95 }}
             onClick={() => onChange(opt.val)}
             className={`px-3 sm:px-5 py-3 sm:py-2.5 rounded-xl sm:rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer border min-h-[46px]
@@ -69,7 +76,7 @@ function DateInput({
   return (
     <div>
       <div className="relative">
-        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--accent)]/70 pointer-events-none" />
+        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--accent)]/70 pointer-events-none" aria-hidden="true" />
         <input
           type="date"
           value={value || ''}
@@ -84,14 +91,14 @@ function DateInput({
             transition-all duration-200 placeholder:text-slate-500`}
           aria-label={question.label}
           aria-invalid={!!error}
-          aria-describedby={`${error ? errorId : ''} ${hintId}`.trim() || undefined}
+          aria-describedby={error ? errorId : hintId}
         />
       </div>
       {!error && (
-        <p id={hintId} className="mt-1.5 text-[10px] text-slate-500">DD/MM/YYYY</p>
+        <p id={hintId} className="mt-1.5 text-[10px] text-slate-500">Format: YYYY-MM-DD</p>
       )}
       {error && (
-        <p id={errorId} className="mt-1.5 text-[11px] text-rose-400">{error}</p>
+        <p id={errorId} role="alert" className="mt-1.5 text-[11px] text-rose-400">{error}</p>
       )}
     </div>
   );
@@ -130,18 +137,24 @@ function SelectInput({
   );
 }
 
-function HelpTooltip({ text }: { text: string }) {
+function HelpTooltip({ text, label }: { text: string; label?: string }) {
   const [open, setOpen] = useState(false);
+  const tooltipId = useId();
 
   return (
     <span className="relative inline-block ml-1.5">
       <button
         type="button"
         onClick={() => setOpen(!open)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && open) setOpen(false);
+        }}
         className="text-slate-500 hover:text-[var(--accent)] transition-colors duration-200 cursor-pointer"
-        aria-label="More information"
+        aria-label={label ? `More information about ${label}` : 'More information'}
+        aria-expanded={open}
+        aria-controls={tooltipId}
       >
-        <HelpCircle className="w-3.5 h-3.5" />
+        <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
       <AnimatePresence>
         {open && (
@@ -151,9 +164,12 @@ function HelpTooltip({ text }: { text: string }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 z-20"
+              aria-hidden="true"
               onClick={() => setOpen(false)}
             />
             <motion.div
+              id={tooltipId}
+              role="note"
               initial={{ opacity: 0, y: -6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.96 }}
@@ -221,7 +237,14 @@ export default function DynamicQuestionnaire({ rule, answers, onAnswerChange }: 
     <div className="space-y-4">
       {/* Progress bar */}
       <div className="flex items-center justify-between sticky sm:static top-14 z-10 -mx-4 px-4 py-2 sm:mx-0 sm:px-0 sm:py-0 bg-[var(--bg-primary)]/84 sm:bg-transparent backdrop-blur-xl sm:backdrop-blur-0">
-        <div className="h-[3px] flex-1 rounded-full bg-[var(--overlay-white-4)] overflow-hidden">
+        <div
+          className="h-[3px] flex-1 rounded-full bg-[var(--overlay-white-4)] overflow-hidden"
+          role="progressbar"
+          aria-label="Questions answered"
+          aria-valuemin={0}
+          aria-valuemax={totalCount}
+          aria-valuenow={answeredCount}
+        >
           <motion.div
             className="progress-bar h-full"
             initial={{ width: '0%' }}
@@ -246,7 +269,10 @@ export default function DynamicQuestionnaire({ rule, answers, onAnswerChange }: 
             transition={{ duration: 0.3, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="rounded-xl sm:rounded-2xl border border-white/[0.06] bg-[var(--overlay-subtle)] p-3.5 sm:p-4 glass-card"
           >
-            <label className="flex items-center text-[13px] tracking-[-0.02em] text-slate-200 font-medium mb-2.5 leading-relaxed">
+            <div
+              id={`${q.id}-label`}
+              className="flex items-center text-[13px] tracking-[-0.02em] text-slate-200 font-medium mb-2.5 leading-relaxed"
+            >
               <span>{q.label}</span>
               {q.required && (
                 <span className="ml-1 text-rose-400" aria-label="required">*</span>
@@ -254,14 +280,15 @@ export default function DynamicQuestionnaire({ rule, answers, onAnswerChange }: 
               {q.required && (
                 <span className="sr-only">(required)</span>
               )}
-              {q.helpText && <HelpTooltip text={q.helpText} />}
-            </label>
+              {q.helpText && <HelpTooltip text={q.helpText} label={q.label} />}
+            </div>
 
             {q.type === 'boolean' && (
               <BooleanInput
                 question={q}
                 value={answers[q.id]}
                 onChange={(val) => onAnswerChange(q.id, val)}
+                labelId={`${q.id}-label`}
               />
             )}
 

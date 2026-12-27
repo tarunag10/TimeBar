@@ -1,0 +1,110 @@
+{
+  "description": "Knowledge-based periods and longstop caps: s.14A/s.14B (professional negligence, latent damage) and CPA 1987 Sch.1 para.1 (product liability).",
+  "cases": [
+    {
+      "id": "professional-negligence-longstop-caps",
+      "claimType": "professional_negligence",
+      "asOf": "2025-01-15",
+      "answers": {
+        "act_or_omission_date": "2000-01-01",
+        "accrual_date": "2015-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2020-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "adjustedExpiryDate": "2015-01-01",
+        "warningsContain": ["15-year longstop (s.14B Limitation Act 1980)"],
+        "appliedModifiersContains": ["Longstop cap (15 years"]
+      }
+    },
+    {
+      "id": "professional-negligence-longstop-not-reached",
+      "claimType": "professional_negligence",
+      "asOf": "2025-01-15",
+      "answers": {
+        "act_or_omission_date": "2018-01-01",
+        "accrual_date": "2018-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2020-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": { "primaryExpiryDate": "2024-01-01", "adjustedExpiryDate": null }
+    },
+    {
+      "id": "professional-negligence-missing-act-date-fallback-warning",
+      "claimType": "professional_negligence",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2021-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": { "warningsContain": ["Act/omission date not provided"] }
+    },
+    {
+      "id": "product-liability-10y-longstop-caps",
+      "claimType": "product_liability",
+      "asOf": "2025-01-15",
+      "answers": {
+        "act_or_omission_date": "2010-01-01",
+        "accrual_date": "2019-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2019-01-01",
+        "disability_at_accrual": false
+      },
+      "expect": {
+        "adjustedExpiryDate": "2020-01-01",
+        "warningsContain": ["10-year longstop (Consumer Protection Act 1987, Sch.1 para.1)"],
+        "warningsAbsent": ["15-year longstop"]
+      }
+    },
+    {
+      "id": "personal-injury-knowledge-later",
+      "claimType": "personal_injury",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2020-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2022-06-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": { "status": "live", "primaryExpiryDate": "2025-06-01" }
+    },
+    {
+      "id": "personal-injury-knowledge-earlier",
+      "claimType": "personal_injury",
+      "asOf": "2025-01-15",
+      "answers": {
+        "accrual_date": "2022-06-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2020-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": { "status": "live", "primaryExpiryDate": "2025-06-01" }
+    },
+    {
+      "id": "latent-damage-longstop-caps-knowledge-period",
+      "claimType": "latent_damage",
+      "asOf": "2025-01-15",
+      "answers": {
+        "act_or_omission_date": "2005-01-01",
+        "accrual_date": "2005-01-01",
+        "knowledge_date_known": true,
+        "knowledge_date": "2019-01-01",
+        "disability_at_accrual": false,
+        "fraud_concealment": false
+      },
+      "expect": {
+        "adjustedExpiryDate": "2020-01-01",
+        "warningsContain": ["15-year longstop (s.14B Limitation Act 1980)"]
+      }
+    }
+  ]
+}

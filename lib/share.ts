@@ -1,4 +1,5 @@
 import LZString from 'lz-string';
+import { hasRule } from '@/lib/rules';
 
 // ── Types ──────────────────────────────────
 
@@ -6,6 +7,9 @@ export type ShareState = {
   claimType: string;
   answers: Record<string, string | boolean | undefined>;
 };
+
+/** Upper bound on a share token (~4 KB of URL state is plenty). */
+export const MAX_SHARE_TOKEN_LENGTH = 4096;
 
 // ── Encode / Decode ────────────────────────
 
@@ -20,17 +24,37 @@ export function encodeShareState(state: ShareState): string {
 
 /**
  * Decode a compressed share string back into ShareState.
- * Returns null if the string is invalid or corrupted.
+ * Returns null if the string is invalid, corrupted, oversized or does not
+ * match the expected shape (unknown claim type, non-scalar answers).
  */
 export function decodeShareState(encoded: string): ShareState | null {
   try {
+    if (!encoded || encoded.length > MAX_SHARE_TOKEN_LENGTH) return null;
     const json = LZString.decompressFromEncodedURIComponent(encoded);
     if (!json) return null;
-    const parsed = JSON.parse(json);
-    if (typeof parsed !== 'object' || typeof parsed.claimType !== 'string' || typeof parsed.answers !== 'object') {
+    const parsed: unknown = JSON.parse(json);
+    if (typeof parsed !== 'object' || parsed === null) return null;
+    const record = parsed as Record<string, unknown>;
+    if (typeof record.claimType !== 'string' || !hasRule(record.claimType)) return null;
+    if (
+      typeof record.answers !== 'object' ||
+      record.answers === null ||
+      Array.isArray(record.answers)
+    ) {
       return null;
     }
-    return parsed as ShareState;
+    const answers: Record<string, string | boolean | undefined> = {};
+    for (const [key, value] of Object.entries(record.answers as Record<string, unknown>)) {
+      if (typeof value === 'string') {
+        if (value.length > 64) return null;
+        answers[key] = value;
+      } else if (typeof value === 'boolean') {
+        answers[key] = value;
+      } else if (value !== undefined) {
+        return null;
+      }
+    }
+    return { claimType: record.claimType, answers };
   } catch {
     return null;
   }

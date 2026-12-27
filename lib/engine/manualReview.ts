@@ -2,6 +2,11 @@ import { addYears, parseISO } from 'date-fns';
 import { Rule, CalculationResult } from '@/types/rules';
 import { buildProceduralMilestones } from './procedural';
 
+/** True when the rule's limitation start date can depend on the date of knowledge. */
+function usesKnowledgeStart(rule: Rule): boolean {
+  return rule.startRule === 'later_of_accrual_or_knowledge' || rule.startRule === 'knowledge_with_longstop';
+}
+
 function manualNextActions(rule: Rule): string[] {
   const actions = [
     'Prepare a dated chronology of key events and all potential accrual/knowledge dates.',
@@ -93,6 +98,59 @@ export function checkManualReview(
       'You indicated the claimant\'s date of knowledge is not known. Professional negligence claims may rely on the s.14A knowledge-based period (3 years from knowledge), with a separate longstop under s.14B. Manual legal review is required where knowledge is uncertain.'
     );
     explanationSteps.push('Professional negligence knowledge date uncertain — s.14A analysis required.');
+  }
+
+  // Knowledge-dependent rules: a date of knowledge later than accrual can extend
+  // the limitation period (s.11/s.14, s.14A, s.11A). Handle "unknown" and
+  // "unsure" answers, and a "known" answer with no date supplied, for every
+  // rule whose start rule depends on knowledge.
+  if (usesKnowledgeStart(rule)) {
+    const knowledgeKnown = answers.knowledge_date_known;
+    const alreadyHandled =
+      (rule.claimType === 'personal_injury' || rule.claimType === 'professional_negligence') &&
+      knowledgeKnown === false;
+
+    if (knowledgeKnown === false && !alreadyHandled) {
+      warnings.push(
+        'You indicated the claimant\'s date of knowledge is not known. Limitation for this claim may run from the date of knowledge rather than the accrual date. Manual legal review is required where the date of knowledge cannot be identified with reasonable confidence.'
+      );
+      explanationSteps.push('Date of knowledge is unknown — cannot confirm the later-of start date.');
+    }
+
+    if (knowledgeKnown === 'unsure') {
+      warnings.push(
+        'You indicated uncertainty about the claimant\'s date of knowledge. The date of knowledge can start (or extend) limitation for this claim. Manual legal review is required.'
+      );
+      explanationSteps.push('Date of knowledge uncertain — manual review required.');
+    }
+
+    if (knowledgeKnown === true && !answers.knowledge_date) {
+      warnings.push(
+        'You indicated the date of knowledge is known but no date was provided. The calculation would otherwise fall back to the accrual date only, which may understate the limitation period. Manual legal review is required.'
+      );
+      explanationSteps.push('Date of knowledge missing — cannot apply the knowledge-based start date.');
+    }
+  }
+
+  // Any other boolean question answered "Unsure" is a limitation-relevant
+  // uncertainty that the numeric engine cannot resolve (for example
+  // acknowledgment, part payment, multiple publications, latent damage).
+  const handledUnsure = new Set([
+    'disability_at_accrual',
+    'fraud_concealment',
+    'knowledge_date_known',
+  ]);
+  for (const question of rule.questions) {
+    if (
+      question.type === 'boolean' &&
+      !handledUnsure.has(question.id) &&
+      answers[question.id] === 'unsure'
+    ) {
+      warnings.push(
+        `You answered "Unsure" to "${question.label}". This may affect the limitation period. Manual legal review is required.`
+      );
+      explanationSteps.push(`"${question.label}" answered "Unsure" — manual review required.`);
+    }
   }
 
   // Mortgage interest usually needs period-by-period treatment if arrears are rolling

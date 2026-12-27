@@ -98,6 +98,7 @@ export default function Header() {
           className="sm:hidden p-2 rounded-lg text-slate-400 hover:text-[var(--accent-icon)] hover:bg-[var(--surface-hover)] transition-all duration-200 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -111,7 +112,7 @@ export default function Header() {
           transition={{ duration: 0.2 }}
           className="sm:hidden border-t border-[var(--border-default)] bg-[var(--bg-primary)]/95 backdrop-blur-xl"
         >
-          <nav aria-label="Mobile navigation" className="max-w-6xl mx-auto px-3.5 py-3 space-y-1">
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="max-w-6xl mx-auto px-3.5 py-3 space-y-1">
             <motion.div initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0 * 0.05 }}>
               <button
                 type="button"

@@ -55,10 +55,11 @@ export default function CalculationHistory({ onRestore }: Props) {
           </h2>
         </div>
         <button
+          type="button"
           onClick={handleClearAll}
           className="flex items-center gap-1 text-[11px] sm:text-[10px] text-slate-600 hover:text-rose-400 transition-colors cursor-pointer min-h-[40px]"
         >
-          <Trash2 className="w-3 h-3" />
+          <Trash2 className="w-3 h-3" aria-hidden="true" />
           Clear all
         </button>
       </div>
@@ -81,7 +82,17 @@ export default function CalculationHistory({ onRestore }: Props) {
                 transition={{ duration: 0.2 }}
                 className="flex items-center gap-3 p-3 rounded-xl border border-white/[0.06] bg-[var(--overlay-subtle)] min-h-[68px]
                   hover:bg-[var(--surface-hover)] hover:border-[var(--accent)]/20 transition-all duration-200 group cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={`Restore calculation: ${title}`}
                 onClick={() => handleRestore(entry)}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleRestore(entry);
+                  }
+                }}
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -97,6 +108,7 @@ export default function CalculationHistory({ onRestore }: Props) {
                 </div>
 
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRemove(entry.id);

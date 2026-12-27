@@ -26,7 +26,11 @@ export default function Timeline({ accrualDate, expiryDate, adjustedExpiryDate }
   const gradientEnd = isExpired ? '#fb7185' : '#34d399';
 
   return (
-    <div className="mt-5 px-1 border border-white/[0.06] rounded-xl bg-[var(--overlay-subtle)] p-3">
+    <div
+      className="mt-5 px-1 border border-white/[0.06] rounded-xl bg-[var(--overlay-subtle)] p-3"
+      role="img"
+      aria-label={`Limitation timeline: accrual ${format(accrual, 'd MMM yyyy')}, today highlighted, expiry ${format(expiry, 'd MMM yyyy')}`}
+    >
       <div className="relative h-10">
         <div className="absolute top-[10px] left-0 right-0 h-3 bg-white/[0.04] rounded-full" />
 

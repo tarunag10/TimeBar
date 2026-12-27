@@ -115,3 +115,41 @@ describe('Analytics', () => {
     expect(events[0].claimType).toBe('type_10');
   });
 });
+
+describe('corrupted storage and full wipe', () => {
+  it('ignores non-array history JSON', () => {
+    localStorage.setItem('timebar_history', JSON.stringify({ not: 'an array' }));
+    expect(getHistory()).toEqual([]);
+  });
+
+  it('drops malformed history entries', () => {
+    localStorage.setItem('timebar_history', JSON.stringify([{ nope: true }, { id: 'a', claimType: 'simple_contract' }]));
+    const history = getHistory();
+    expect(history).toHaveLength(1);
+    expect(history[0].id).toBe('a');
+  });
+
+  it('ignores non-array analytics JSON', () => {
+    localStorage.setItem('timebar_analytics', JSON.stringify('nope'));
+    expect(getAnalyticsEvents()).toEqual([]);
+  });
+
+  it('clearAllData removes history, analytics, draft and onboarding flags', async () => {
+    const { saveDraft, clearAllData, setOnboarded } = await import('../storage');
+    addHistoryEntry({
+      claimType: 'simple_contract',
+      accrualDate: '2020-01-01',
+      status: 'expired',
+      expiryDate: '2026-01-01',
+      answers: {},
+    });
+    trackEvent({ type: 'claim_selected', claimType: 'simple_contract' });
+    saveDraft('simple_contract', { accrual_date: '2020-01-01' });
+    setOnboarded();
+    clearAllData();
+    expect(getHistory()).toEqual([]);
+    expect(getAnalyticsEvents()).toEqual([]);
+    expect(localStorage.getItem('timebar_draft')).toBeNull();
+    expect(localStorage.getItem('timebar_onboarded')).toBeNull();
+  });
+});

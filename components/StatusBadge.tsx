@@ -53,11 +53,12 @@ export default function StatusBadge({ status }: Props) {
 
   return (
     <span
+      role="status"
       className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs sm:text-sm font-medium tracking-wide border min-h-[44px] sm:min-h-0 ${config.bg} ${config.border} ${config.text}`}
       style={{ boxShadow: glowVars[status] }}
     >
       {config.pulse ? (
-        <span className="relative flex h-2 w-2">
+        <span className="relative flex h-2 w-2" aria-hidden="true">
           <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-50 ${status === 'live' ? 'bg-[var(--badge-live-dot)]' : 'bg-[var(--badge-today-dot)]'}`} />
           <span className={`relative inline-flex rounded-full h-2 w-2 ${status === 'live' ? 'bg-[var(--badge-live-dot)]' : 'bg-[var(--badge-today-dot)]'}`} />
         </span>

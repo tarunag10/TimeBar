@@ -1,6 +1,6 @@
 import { parseISO, addDays, format } from 'date-fns';
 import { CalculationResult } from '@/types/rules';
-import { getRule } from '@/lib/rules';
+import { getRule, hasRule } from '@/lib/rules';
 import { generateId } from '@/lib/utils';
 
 type IcsInput = {
@@ -8,15 +8,52 @@ type IcsInput = {
   claimType: string;
 };
 
+/** Escape a value for an iCalendar TEXT property (RFC 5545 §3.3.11). */
+function escapeIcsText(value: string): string {
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+}
+
+/** Fold a content line to at most 75 octets, continuing with CRLF + space (RFC 5545 §3.1). */
+function foldIcsLine(line: string): string {
+  const encoder = new TextEncoder();
+  if (encoder.encode(line).length <= 75) return line;
+  const chunks: string[] = [];
+  let current = '';
+  let currentBytes = 0;
+  for (const ch of line) {
+    const bytes = encoder.encode(ch).length;
+    if (currentBytes + bytes > 75) {
+      chunks.push(current);
+      current = ' ';
+      currentBytes = 1;
+    }
+    current += ch;
+    currentBytes += bytes;
+  }
+  chunks.push(current);
+  return chunks.join('\r\n');
+}
+
+/** Current UTC timestamp in iCalendar DATE-TIME form (DTSTAMP must be UTC). */
+function utcStamp(date: Date): string {
+  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+}
+
 export function generateIcsContent({ result, claimType }: IcsInput): string | null {
   const expiryStr = result.adjustedExpiryDate || result.primaryExpiryDate;
   if (!expiryStr) return null;
 
-  const rule = getRule(claimType as Parameters<typeof getRule>[0]);
+  const rule = hasRule(claimType) ? getRule(claimType) : undefined;
+  if (!rule) return null;
+
   const expiryDate = parseISO(expiryStr);
   const dtStart = format(expiryDate, 'yyyyMMdd');
   const dtEnd = format(addDays(expiryDate, 1), 'yyyyMMdd');
-  const now = format(new Date(), "yyyyMMdd'T'HHmmss'Z'");
+  const now = utcStamp(new Date());
   const uid = `timebar-${claimType}-${dtStart}-${generateId()}@timebar.app`;
 
   const summary = `TimeBar: ${rule.title} limitation deadline`;
@@ -24,8 +61,12 @@ export function generateIcsContent({ result, claimType }: IcsInput): string | nu
     `Statute: ${rule.statuteRef.act}, ${rule.statuteRef.section}`,
     '',
     'This is an informational legal-timing estimate, not legal advice.',
+    'Jurisdiction: England & Wales only. Scotland and Northern Ireland have different rules.',
+    'Human practitioner review is recommended before issue.',
     'Verify all dates independently with a qualified professional.',
-  ].join('\\n');
+  ]
+    .map(escapeIcsText)
+    .join('\\n');
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -34,11 +75,11 @@ export function generateIcsContent({ result, claimType }: IcsInput): string | nu
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${uid}`,
+    `UID:${escapeIcsText(uid)}`,
     `DTSTAMP:${now}`,
     `DTSTART;VALUE=DATE:${dtStart}`,
     `DTEND;VALUE=DATE:${dtEnd}`,
-    `SUMMARY:${summary}`,
+    `SUMMARY:${escapeIcsText(summary)}`,
     `DESCRIPTION:${description}`,
     'BEGIN:VALARM',
     'TRIGGER:-P90D',
@@ -59,7 +100,7 @@ export function generateIcsContent({ result, claimType }: IcsInput): string | nu
     'END:VCALENDAR',
   ];
 
-  return lines.join('\r\n');
+  return lines.map(foldIcsLine).join('\r\n') + '\r\n';
 }
 
 export function downloadIcsFile(icsContent: string, claimType: string): void {

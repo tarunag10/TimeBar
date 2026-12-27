@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Info, Cpu, Calendar, AlertTriangle, BookOpen, ShieldCheck, Trash2 } from 'lucide-react';
 import { clearAllData } from '@/lib/storage';
+import { APP_VERSION, JURISDICTION_NOTE } from '@/lib/meta';
 
 const sections = [
   {
@@ -73,9 +74,13 @@ export default function AboutPage() {
         <span className="font-light">Back to calculator</span>
       </Link>
 
-      <h1 className="text-2xl font-semibold tracking-tight text-gradient mt-8 mb-10">
+      <h1 className="text-2xl font-semibold tracking-tight text-gradient mt-8 mb-3">
         About TimeBar
       </h1>
+      <p className="text-[12px] text-slate-500 mb-2 font-light">Version {APP_VERSION}</p>
+      <p className="text-[13px] text-slate-400 mb-8 leading-relaxed font-light">
+        {JURISDICTION_NOTE}
+      </p>
 
       <div className="space-y-6">
         {sections.map((section, i) => {

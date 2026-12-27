@@ -1,13 +1,47 @@
 import { z } from 'zod';
 import { format } from 'date-fns';
 
-const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format').refine(
-  (val) => {
-    const date = new Date(val);
-    return !isNaN(date.getTime());
-  },
-  { message: 'Invalid date' }
-);
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Strictly validate a `YYYY-MM-DD` calendar date.
+ *
+ * `new Date('2020-02-31')` rolls over to 2 March and `Date`-based checks happily
+ * accept it, while `date-fns` `parseISO` returns an Invalid Date that later
+ * crashes `format()`. This helper checks the round-trip so only real calendar
+ * dates pass (including leap days such as 2020-02-29).
+ */
+export function isValidIsoDate(value: string): boolean {
+  if (!ISO_DATE_PATTERN.test(value)) return false;
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return (
+    utc.getUTCFullYear() === year &&
+    utc.getUTCMonth() === month - 1 &&
+    utc.getUTCDate() === day
+  );
+}
+
+/**
+ * Parse a `YYYY-MM-DD` string into a local-midnight Date, or return null when
+ * the string is not a real calendar date. Dates are constructed in local time
+ * to match `date-fns` `parseISO` used by the engine.
+ */
+export function parseIsoDateStrict(value: string): Date | null {
+  if (!isValidIsoDate(value)) return null;
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  return new Date(year, month - 1, day);
+}
+
+const dateString = z
+  .string()
+  .regex(ISO_DATE_PATTERN, 'Date must be in YYYY-MM-DD format')
+  .refine(isValidIsoDate, { message: 'Invalid date' });
 
 /**
  * All supported claim types. Kept in sync with `Rule['claimType']` in
@@ -36,10 +70,38 @@ export const CLAIM_TYPES = [
   'hra_claim',
 ] as const;
 
-export const calculatorInputSchema = z.object({
-  claimType: z.enum(CLAIM_TYPES),
-  answers: z.record(z.string(), z.union([z.string(), z.boolean(), z.undefined()])),
-});
+/**
+ * Answer keys that carry dates. Values must be real `YYYY-MM-DD` calendar dates
+ * when provided (the engine parses them with `parseISO`, which returns an
+ * Invalid Date for e.g. `2020-02-31` and would throw during formatting).
+ */
+export const DATE_ANSWER_KEYS = [
+  'accrual_date',
+  'act_or_omission_date',
+  'knowledge_date',
+  'discovery_date',
+  'disability_ceased_date',
+  'acknowledgment_date',
+  'part_payment_date',
+] as const;
+
+export const calculatorInputSchema = z
+  .object({
+    claimType: z.enum(CLAIM_TYPES),
+    answers: z.record(z.string(), z.union([z.string(), z.boolean(), z.undefined()])),
+  })
+  .superRefine((input, ctx) => {
+    for (const key of DATE_ANSWER_KEYS) {
+      const value = input.answers[key];
+      if (typeof value === 'string' && value !== '' && !isValidIsoDate(value)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['answers', key],
+          message: `${key}: "${value}" is not a valid date (expected YYYY-MM-DD, e.g. 2020-02-29)`,
+        });
+      }
+    }
+  });
 
 export const dateFieldSchema = dateString;
 
@@ -80,19 +142,18 @@ export function validateDateOrder(earlierStr: string, laterStr: string, context:
 
 /**
  * Comprehensive inline date validation for a single field.
- * Checks: format, range (1900–2100), future date, and optional date ordering.
- * Returns the first error found, or null if valid.
+ * Checks: format, real calendar date, range (1900–2100), future date, and
+ * optional date ordering. Returns the first error found, or null if valid.
  */
 export function validateDateInline(
   dateStr: string,
   options?: { mustBeAfter?: string; afterLabel?: string }
 ): string | null {
   // Format check
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+  if (!ISO_DATE_PATTERN.test(dateStr)) {
     return 'Enter the date in DD/MM/YYYY format.';
   }
-  const date = new Date(dateStr);
-  if (isNaN(date.getTime())) {
+  if (!isValidIsoDate(dateStr)) {
     return 'Invalid date. Please enter a valid date.';
   }
 

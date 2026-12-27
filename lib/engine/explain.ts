@@ -38,13 +38,17 @@ export function buildExplanation(
     }
   } else if (rule.startRule === 'knowledge_with_longstop') {
     const knowledgeKnown = answers.knowledge_date_known;
+    const knowledgeStatute = rule.claimType === 'product_liability' ? 's.11A' : 's.14A';
+    const primaryStatute = rule.claimType === 'product_liability'
+      ? 's.11A Limitation Act 1980'
+      : 's.2 and s.14A Limitation Act 1980';
     if (knowledgeKnown === true && answers.knowledge_date) {
       steps.push(
-        'Primary rule: later of 6 years from accrual and 3 years from date of knowledge (s.2 and s.14A Limitation Act 1980)'
+        `Primary rule: later of ${rule.basePeriod.value} ${rule.basePeriod.unit} from accrual and 3 years from date of knowledge (${primaryStatute})`
       );
     } else {
       steps.push(
-        'Primary rule: 6 years from accrual (knowledge date not available for s.14A alternative)'
+        `Primary rule: ${rule.basePeriod.value} ${rule.basePeriod.unit} from accrual (knowledge date not available for ${knowledgeStatute} alternative)`
       );
     }
   } else if (rule.startRule === 'publication') {
@@ -77,6 +81,9 @@ export function buildExplanation(
     }
   }
   steps.push(`Likely limitation expiry: ${formatDate(finalExpiry)}`);
+  steps.push(
+    `Counting: the day of accrual is excluded (exclusive counting). The expiry date of ${formatDate(finalExpiry)} is the last day on which proceedings may be issued — the claim is in time if issued on or before that date. Verify court opening hours and issue formalities before relying on the final day.`
+  );
 
   // Step 6: Warnings
   if (modifierResult.warnings.length > 0) {
