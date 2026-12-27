@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a claim type, modifier, export or UX improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What limitation scenario is not covered or is hard to use today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Claim type, statute reference (act + section), base period, longstop, modifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links to legislation or case law supporting the rule (if applicable).
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Limitation rules / claim types
+        - Modifiers / date arithmetic
+        - Manual review triggers
+        - Output / export / API
+        - Accessibility / UX
+        - Docs / tooling
+    validations:
+      required: true
