@@ -37,7 +37,7 @@
     "jsdom": "^29.0.2",
     "tailwindcss": "^4",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "description": "England & Wales limitation period calculator with statute-grounded reasoning, deterministic tests and JSON API.",
   "license": "MIT",
