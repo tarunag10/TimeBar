@@ -44,6 +44,7 @@ function utcStamp(date: Date): string {
 }
 
 export function generateIcsContent({ result, claimType }: IcsInput): string | null {
+  if (result.status === 'manual_review') return null;
   const expiryStr = result.adjustedExpiryDate || result.primaryExpiryDate;
   if (!expiryStr) return null;
 
@@ -58,7 +59,7 @@ export function generateIcsContent({ result, claimType }: IcsInput): string | nu
 
   const summary = `TimeBar: ${rule.title} limitation deadline`;
   const description = [
-    `Statute: ${rule.statuteRef.act}, ${rule.statuteRef.section}`,
+    `Statute: ${result.statuteRefs.map(ref => `${ref.act}, ${ref.section}`).join('; ')}`,
     '',
     'This is an informational legal-timing estimate, not legal advice.',
     'Jurisdiction: England & Wales only. Scotland and Northern Ireland have different rules.',

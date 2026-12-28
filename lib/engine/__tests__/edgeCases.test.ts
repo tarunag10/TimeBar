@@ -42,7 +42,7 @@ describe('invalid input handling', () => {
   it('reports the offending field in the validation warning', () => {
     const result = calculate({
       claimType: 'simple_contract',
-      answers: { accrual_date: '2020-01-01', acknowledgment: true, acknowledgment_date: '2020-02-31' },
+      answers: { accrual_date: '2020-01-01', liquidated_claim_confirmed: true, acknowledgment: true, acknowledgment_date: '2020-02-31' },
     });
     expect(result.status).toBe('manual_review');
     expect(result.warnings.join(' ')).toContain('acknowledgment_date');
@@ -158,7 +158,7 @@ describe('acknowledgment and part payment (s.29)', () => {
       claimType: 'simple_contract',
       answers: {
         accrual_date: '2023-01-01',
-        acknowledgment: true,
+        liquidated_claim_confirmed: true, acknowledgment: true,
         acknowledgment_date: '2024-06-01',
       },
     });
@@ -171,7 +171,7 @@ describe('acknowledgment and part payment (s.29)', () => {
       claimType: 'simple_contract',
       answers: {
         accrual_date: '2010-01-01',
-        acknowledgment: true,
+        liquidated_claim_confirmed: true, acknowledgment: true,
         acknowledgment_date: '2020-01-01',
       },
     });
@@ -199,7 +199,7 @@ describe('acknowledgment and part payment (s.29)', () => {
       claimType: 'simple_contract',
       answers: {
         accrual_date: '2023-01-01',
-        acknowledgment: true,
+        liquidated_claim_confirmed: true, acknowledgment: true,
         acknowledgment_date: '2024-06-01', // extends to 2030-06-01
         part_payment: true,
         part_payment_date: '2029-06-01', // within extended period, extends to 2035-06-01
@@ -212,7 +212,7 @@ describe('acknowledgment and part payment (s.29)', () => {
   it('warns when acknowledgment is indicated without a date', () => {
     const result = calculate({
       claimType: 'simple_contract',
-      answers: { accrual_date: '2023-01-01', acknowledgment: true },
+      answers: { liquidated_claim_confirmed: true, accrual_date: '2023-01-01', acknowledgment: true },
     });
     expect(result.warnings).toContain(
       'Acknowledgment indicated but acknowledgment date not provided. Fresh accrual could not be calculated.'
@@ -222,7 +222,7 @@ describe('acknowledgment and part payment (s.29)', () => {
   it('warns when part payment is indicated without a date', () => {
     const result = calculate({
       claimType: 'simple_contract',
-      answers: { accrual_date: '2023-01-01', part_payment: true },
+      answers: { liquidated_claim_confirmed: true, accrual_date: '2023-01-01', part_payment: true },
     });
     expect(result.warnings).toContain(
       'Part payment indicated but part payment date not provided. Fresh accrual could not be calculated.'
@@ -358,7 +358,7 @@ describe('longstop caps (s.14B and CPA 1987)', () => {
     });
     expect(result.adjustedExpiryDate).toBe('2020-01-01');
     const text = result.warnings.join(' ');
-    expect(text).toContain('10-year longstop (Consumer Protection Act 1987, Sch.1 para.1)');
+    expect(text).toContain('10-year longstop (s.11A(3) Limitation Act 1980; CPA 1987 s.4)');
     expect(text).not.toContain('15-year longstop');
   });
 

@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format, parseISO } from 'date-fns';
+import { differenceInCalendarDays, format, parseISO, subDays } from 'date-fns';
 import { Rule, ScenarioTimeline } from '@/types/rules';
 import { addPeriod } from './utils';
 
@@ -28,6 +28,7 @@ export function buildScenarioTimelines(
 
   // Earliest risk: strict accrual-driven date, no modifiers.
   let earliestRiskDate = addPeriod(accrualDate, rule.basePeriod);
+  if (rule.claimType === 'hra_claim') earliestRiskDate = subDays(earliestRiskDate, 1);
   if (rule.startRule === 'knowledge_with_longstop' && longstopExpiry && earliestRiskDate > longstopExpiry) {
     earliestRiskDate = longstopExpiry;
   }

@@ -66,6 +66,13 @@
       }
     },
     {
+      "id": "liquidated_claim_confirmed",
+      "type": "boolean",
+      "label": "If relying on acknowledgment or part payment, is this a debt or other liquidated pecuniary claim?",
+      "helpText": "Section 29(5) does not extend an unliquidated damages claim. Confirm the claim is legally liquidated and that the acknowledgment or payment meets sections 29\u201330. Leave unanswered if neither is relied upon.",
+      "required": false
+    },
+    {
       "id": "acknowledgment",
       "type": "boolean",
       "label": "Has the defendant made a written, signed acknowledgment of the claim?",
