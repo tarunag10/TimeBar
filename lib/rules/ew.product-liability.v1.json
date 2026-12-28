@@ -26,8 +26,8 @@
     {
       "id": "act_or_omission_date",
       "type": "date",
-      "label": "Date the product was supplied to the person who suffered damage",
-      "helpText": "The 10-year longstop under Sch.1 para.1 of the Consumer Protection Act 1987 runs from the date the product was last supplied by a person to whom s.2(2) applies. This is typically the date the specific product unit entered the supply chain from the producer.",
+      "label": "Relevant time under CPA 1987 s.4",
+      "helpText": "Confirm the legally relevant supply time under CPA 1987 s.4; the 10-year extinguishment is prescribed by Limitation Act s.11A(3). Do not assume retail purchase is the relevant time.",
       "required": true
     },
     {
@@ -83,7 +83,7 @@
   "notes": [
     "Product liability claims under the CPA 1987 are strict liability — no need to prove negligence, only that the product was defective.",
     "The 10-year longstop is absolute and cannot be extended by any modifier, including disability.",
-    "The court has NO discretion under s.33 to disapply the time limit for CPA claims (unlike personal injury claims).",
+    "Section 33 discretion can apply to qualifying personal injury or death actions under s.11A, but cannot disapply the 10-year extinguishment under s.11A(3).",
     "A parallel claim in negligence may also be available with different limitation rules."
   ]
 }

@@ -81,3 +81,22 @@ describe('POST /api/calculate', () => {
     expect((await res.json()).error).toMatch(/valid JSON/);
   });
 });
+
+describe('date answer types', () => {
+  it.each(['accrual_date', 'act_or_omission_date', 'knowledge_date', 'discovery_date', 'disability_ceased_date', 'acknowledgment_date', 'part_payment_date'])('rejects booleans for %s with a structured 400', async (key) => {
+    for (const value of [true, false]) {
+      const res = await post({ claimType: 'simple_contract', answers: { [key]: value } });
+      expect(res.status).toBe(400);
+      expect((await res.json()).issues.map((issue: { path: string }) => issue.path)).toContain(`answers.${key}`);
+    }
+  });
+});
+
+it('shares section 32 decision and dates with calculator', async () => {
+  const answers={act_or_omission_date:'2019-01-01',accrual_date:'2020-01-01',knowledge_date_known:true,knowledge_date:'2023-01-01',fraud_concealment:true,discovery_date:'2021-01-01',section32_ground:'deliberate_concealment'};
+  const response=await post({claimType:'professional_negligence',answers});
+  expect(response.status).toBe(200);
+  expect((await response.json()).result.adjustedExpiryDate).toBe('2027-01-01');
+  const ambiguous=await post({claimType:'professional_negligence',answers:{...answers,section32_ground:'unsure'}});
+  expect((await ambiguous.json()).result.status).toBe('manual_review');
+});

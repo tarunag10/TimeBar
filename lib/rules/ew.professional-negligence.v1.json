@@ -82,6 +82,35 @@
       "required": true
     },
     {
+      "id": "section32_ground",
+      "type": "select",
+      "label": "Which section 32 ground is established?",
+      "helpText": "Only deliberate concealment under section 32(1)(b), including section 32(2) where established, removes sections 14A and 14B. Select unsure if the pleaded ground or reasonable-diligence discovery date is disputed.",
+      "required": true,
+      "options": [
+        {
+          "value": "deliberate_concealment",
+          "label": "Deliberate concealment (s.32(1)(b))"
+        },
+        {
+          "value": "fraud",
+          "label": "Action based on fraud (s.32(1)(a))"
+        },
+        {
+          "value": "mistake",
+          "label": "Relief from mistake (s.32(1)(c))"
+        },
+        {
+          "value": "unsure",
+          "label": "Unsure / multiple grounds"
+        }
+      ],
+      "showWhen": {
+        "field": "fraud_concealment",
+        "equals": true
+      }
+    },
+    {
       "id": "discovery_date",
       "type": "date",
       "label": "Date of discovery",

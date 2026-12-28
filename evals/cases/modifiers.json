@@ -38,7 +38,7 @@
       "asOf": "2025-01-15",
       "answers": {
         "accrual_date": "2023-01-01",
-        "acknowledgment": true,
+        "liquidated_claim_confirmed": true, "acknowledgment": true,
         "acknowledgment_date": "2024-06-01"
       },
       "expect": {
@@ -53,7 +53,7 @@
       "asOf": "2025-01-15",
       "answers": {
         "accrual_date": "2010-01-01",
-        "acknowledgment": true,
+        "liquidated_claim_confirmed": true, "acknowledgment": true,
         "acknowledgment_date": "2020-01-01"
       },
       "expect": {
@@ -98,7 +98,7 @@
       "asOf": "2025-01-15",
       "answers": {
         "accrual_date": "2023-01-01",
-        "acknowledgment": true,
+        "liquidated_claim_confirmed": true, "acknowledgment": true,
         "acknowledgment_date": "2024-06-01",
         "part_payment": true,
         "part_payment_date": "2029-06-01"
@@ -116,7 +116,7 @@
       "id": "acknowledgment-missing-date-warning",
       "claimType": "simple_contract",
       "asOf": "2025-01-15",
-      "answers": { "accrual_date": "2023-01-01", "acknowledgment": true },
+      "answers": { "accrual_date": "2023-01-01", "liquidated_claim_confirmed": true, "acknowledgment": true },
       "expect": {
         "warningsContain": ["Acknowledgment indicated but acknowledgment date not provided"]
       }

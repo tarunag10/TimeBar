@@ -34,7 +34,7 @@
       "expect": { "primaryExpiryDate": "2024-01-01", "adjustedExpiryDate": null }
     },
     {
-      "id": "professional-negligence-missing-act-date-fallback-warning",
+      "id": "professional-negligence-missing-act-date-manual-review",
       "claimType": "professional_negligence",
       "asOf": "2025-01-15",
       "answers": {
@@ -44,7 +44,7 @@
         "disability_at_accrual": false,
         "fraud_concealment": false
       },
-      "expect": { "warningsContain": ["Act/omission date not provided"] }
+      "expect": { "status": "manual_review", "warningsContain": ["Act/omission date not provided"] }
     },
     {
       "id": "product-liability-10y-longstop-caps",
@@ -59,7 +59,7 @@
       },
       "expect": {
         "adjustedExpiryDate": "2020-01-01",
-        "warningsContain": ["10-year longstop (Consumer Protection Act 1987, Sch.1 para.1)"],
+        "warningsContain": ["10-year longstop (s.11A(3) Limitation Act 1980; CPA 1987 s.4)"],
         "warningsAbsent": ["15-year longstop"]
       }
     },

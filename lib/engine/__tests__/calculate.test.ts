@@ -102,6 +102,7 @@ describe('Straight-line calculation — all 13 claim types', () => {
     const result = calculate({
       claimType: 'professional_negligence',
       answers: {
+        act_or_omission_date: '2000-01-01',
         accrual_date: '2000-01-01',
         knowledge_date_known: true,
         knowledge_date: '2000-01-01',
@@ -237,7 +238,7 @@ describe('Modifiers', () => {
         accrual_date: daysFromNow(-(2 * 365)),
         disability_at_accrual: false,
         fraud_concealment: false,
-        acknowledgment: true,
+        liquidated_claim_confirmed: true, acknowledgment: true,
         acknowledgment_date: ackDate,
         part_payment: false,
       },
@@ -253,7 +254,7 @@ describe('Modifiers', () => {
         accrual_date: '2015-06-01',
         disability_at_accrual: false,
         fraud_concealment: false,
-        acknowledgment: true,
+        liquidated_claim_confirmed: true, acknowledgment: true,
         acknowledgment_date: '2014-01-01', // before accrual
         part_payment: false,
       },
@@ -286,7 +287,7 @@ describe('Modifiers', () => {
   it('part payment before accrual → warning', () => {
     const result = calculate({
       claimType: 'simple_contract',
-      answers: {
+      answers: { liquidated_claim_confirmed: true,
         accrual_date: '2015-06-01',
         disability_at_accrual: false,
         fraud_concealment: false,
@@ -328,7 +329,7 @@ describe('Modifiers', () => {
         accrual_date: daysFromNow(-(2 * 365)),
         disability_at_accrual: false,
         fraud_concealment: false,
-        acknowledgment: true,
+        liquidated_claim_confirmed: true, acknowledgment: true,
         acknowledgment_date: ackDate,
         part_payment: true,
         part_payment_date: payDate,
@@ -346,7 +347,7 @@ describe('Modifiers', () => {
         accrual_date: daysFromNow(-100),
         disability_at_accrual: false,
         fraud_concealment: false,
-        acknowledgment: true,
+        liquidated_claim_confirmed: true, acknowledgment: true,
         acknowledgment_date: daysFromNow(-50),
         part_payment: false,
       },
@@ -562,6 +563,7 @@ describe('Knowledge-with-longstop (professional negligence)', () => {
     const result = calculate({
       claimType: 'professional_negligence',
       answers: {
+        act_or_omission_date: accrual,
         accrual_date: accrual,
         knowledge_date_known: true,
         knowledge_date: knowledge,
@@ -579,6 +581,7 @@ describe('Knowledge-with-longstop (professional negligence)', () => {
     const result = calculate({
       claimType: 'professional_negligence',
       answers: {
+        act_or_omission_date: accrual,
         accrual_date: accrual,
         knowledge_date_known: true,
         knowledge_date: knowledge,
@@ -897,7 +900,7 @@ describe('All claim types accepted by calculatorInputSchema', () => {
         },
       });
       expect(result.scenarioSummary).not.toContain('Invalid input');
-      expect(result.primaryExpiryDate).toBe(`${2020 + basePeriodYears}-01-01`);
+      expect(result.primaryExpiryDate).toBe(claimType === 'hra_claim' ? '2020-12-31' : `${2020 + basePeriodYears}-01-01`);
     });
   }
 });
