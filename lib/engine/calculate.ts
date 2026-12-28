@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, parseISO, format } from 'date-fns';
+import { differenceInCalendarDays, parseISO, format, subDays } from 'date-fns';
 import { Rule, CalculationInput, CalculationResult } from '@/types/rules';
 import { getRule, hasRule } from '@/lib/rules';
 import { calculatorInputSchema } from '@/lib/validation/calculatorSchema';
@@ -15,13 +15,13 @@ const KNOWLEDGE_PERIOD = { unit: 'years', value: 3 } as const;
 /** Statute reference for the longstop that caps a knowledge-based period. */
 function longstopReference(rule: Rule): string {
   if (rule.claimType === 'product_liability') {
-    return 'Consumer Protection Act 1987, Sch.1 para.1';
+    return 's.11A(3) Limitation Act 1980; CPA 1987 s.4';
   }
   return 's.14B Limitation Act 1980';
 }
 
 function longstopRunsFrom(rule: Rule): string {
-  if (rule.claimType === 'product_liability') return 'the date the product was supplied';
+  if (rule.claimType === 'product_liability') return 'the relevant time under CPA 1987 s.4';
   return 'the date of the negligent act or omission';
 }
 
@@ -221,7 +221,12 @@ export function calculate(input: CalculationInput): CalculationResult {
     return manualReviewResult;
   }
 
-  const startDate = determineStartDate(rule, answers);
+  const concealment = rule.startRule === 'knowledge_with_longstop' && rule.claimType !== 'product_liability' &&
+    answers.fraud_concealment === true && answers.section32_ground === 'deliberate_concealment';
+  // Section 32(5) disapplies sections 14A and 14B for established deliberate concealment.
+  const effectiveRule: Rule = concealment ? { ...rule, startRule: 'accrual', longstopPeriod: undefined,
+    statuteRef: { act: 'Limitation Act 1980', section: 's.2 / s.32(1)(b), (5)', label: 'Deliberate concealment postponement' } } : rule;
+  const startDate = determineStartDate(effectiveRule, answers);
   if (!startDate) {
     return {
       status: 'manual_review',
@@ -248,30 +253,27 @@ export function calculate(input: CalculationInput): CalculationResult {
 
   // Calculate base expiry
   const baseExpiry =
-    determineKnowledgeRuleExpiry(rule, answers) ?? addPeriod(startDate, rule.basePeriod);
+    determineKnowledgeRuleExpiry(effectiveRule, answers) ?? (rule.claimType === 'hra_claim'
+      ? subDays(addPeriod(startDate, rule.basePeriod), 1)
+      : addPeriod(startDate, rule.basePeriod));
 
   // Apply modifiers
-  const modifierResult = applyModifiers(rule, answers, startDate, baseExpiry);
+  const modifierResult = applyModifiers(effectiveRule, answers, parseISO(answers.accrual_date as string), baseExpiry);
 
   let adjustedExpiry = modifierResult.adjustedExpiry || null;
   let finalExpiry = adjustedExpiry || baseExpiry;
   let longstopExpiry: Date | null = null;
   let longstopApplied = false;
 
-  if (rule.startRule === 'knowledge_with_longstop' && rule.longstopPeriod) {
+  if (effectiveRule.startRule === 'knowledge_with_longstop' && rule.longstopPeriod) {
     // s.14B longstop runs from the date of the negligent act or omission,
-    // NOT from the date of damage/accrual. Use act_or_omission_date if available,
-    // falling back to accrual_date for backwards compatibility.
-    // CPA 1987 longstop runs from the date the product was supplied.
+    // NOT from date of damage/accrual. Missing act_or_omission_date is
+    // blocked by manual review, never inferred from accrual.
+    // CPA 1987 longstop runs from the relevant time under CPA 1987 s.4.
     const actStr = answers.act_or_omission_date as string | undefined;
-    const longstopBaseStr = actStr || (answers.accrual_date as string | undefined);
+    const longstopBaseStr = actStr;
     if (longstopBaseStr) {
       longstopExpiry = addPeriod(parseISO(longstopBaseStr), rule.longstopPeriod);
-      if (!actStr) {
-        modifierResult.warnings.push(
-          `Act/omission date not provided: the ${rule.longstopPeriod.value}-${rule.longstopPeriod.unit.replace(/s$/, '')} longstop has been calculated from the accrual date (${format(parseISO(longstopBaseStr), 'd MMMM yyyy')}) as a fallback. Confirm ${longstopRunsFrom(rule)}.`
-        );
-      }
       if (finalExpiry > longstopExpiry) {
         finalExpiry = longstopExpiry;
         adjustedExpiry = longstopExpiry;
@@ -306,7 +308,7 @@ export function calculate(input: CalculationInput): CalculationResult {
     : undefined;
 
   const explanationSteps = buildExplanation(
-    rule,
+    effectiveRule,
     answers,
     startDate,
     baseExpiry,
@@ -315,6 +317,7 @@ export function calculate(input: CalculationInput): CalculationResult {
     longstopApplied,
   );
 
+  if (concealment) explanationSteps.unshift('Established s.32(1)(b): s.32(5) excludes ss.14A and 14B; s.2 six-year period is postponed to discovery.');
   const warnings: string[] = [...modifierResult.warnings];
 
   // Add PI/defamation discretion warnings
@@ -325,8 +328,14 @@ export function calculate(input: CalculationInput): CalculationResult {
   }
   if (rule.claimType === 'fatal_accident') {
     warnings.push(
-      'The court has discretion under s.33 Limitation Act 1980 to disapply the time limit for fatal accident claims (applied by s.12(1) Fatal Accidents Act 1976). This tool cannot predict the exercise of judicial discretion.'
+      'The court has discretion under s.33 Limitation Act 1980 to disapply the time limit for fatal accident claims (covering s.12 Limitation Act 1980). This tool cannot predict the exercise of judicial discretion.'
     );
+  }
+  if (rule.claimType === 'product_liability') {
+    warnings.push('Section 33 discretion may apply to qualifying personal injury or death claims under s.11A, but not the ten-year extinguishment under s.11A(3).');
+  }
+  if (rule.claimType === 'hra_claim') {
+    warnings.push('Human Rights Act s.7(5) permits equitable extension and may be subject to a stricter procedural limit. Court discretion is not calculated.');
   }
   if (rule.claimType === 'defamation') {
     warnings.push(
@@ -347,7 +356,7 @@ export function calculate(input: CalculationInput): CalculationResult {
   const reviewChecklist = buildReviewChecklist(rule);
   const proceduralMilestones = buildProceduralMilestones(status, finalExpiry, today);
   const scenarioTimelines = buildScenarioTimelines(
-    rule,
+    effectiveRule,
     answers,
     baseExpiry,
     finalExpiry,
@@ -367,7 +376,7 @@ export function calculate(input: CalculationInput): CalculationResult {
     reviewChecklist,
     proceduralMilestones,
     scenarioTimelines,
-    statuteRefs: [rule.statuteRef],
+    statuteRefs: [effectiveRule.statuteRef],
     explanationSteps,
     warnings,
     appliedModifiers: modifierResult.appliedModifiers,

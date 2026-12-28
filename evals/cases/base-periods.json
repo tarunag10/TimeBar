@@ -160,7 +160,7 @@
       },
       "expect": {
         "status": "expired",
-        "primaryExpiryDate": "2025-01-01"
+        "primaryExpiryDate": "2024-12-31"
       }
     },
     {
