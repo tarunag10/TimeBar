@@ -10,7 +10,7 @@ npm ci
 npm run dev          # http://localhost:3000
 ```
 
-Node 20 or later is required.
+Node 22.22 or later is required.
 
 ## Checks before opening a PR
 

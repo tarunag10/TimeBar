@@ -26,7 +26,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/lz-string": "^1.5.0",
     "@types/node": "^26",
@@ -34,14 +34,14 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
-    "jsdom": "^29.0.2",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "description": "England & Wales limitation period calculator with statute-grounded reasoning, deterministic tests and JSON API.",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.22.2"
   }
 }
