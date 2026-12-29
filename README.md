@@ -49,7 +49,7 @@ npm run dev        # http://localhost:3000
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run build` | Production Next.js build |
 
-Requires Node 20+.
+Requires Node 22.22+.
 
 ## API
 
